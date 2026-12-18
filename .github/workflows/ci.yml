@@ -14,11 +14,11 @@ jobs:
         with:
           enable-cache: true
           python-version: ${{ matrix.python }}
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run mypy src
-      - run: uv run nwb --version
-      - run: uv run pytest -q
+      - run: uv sync --locked --extra hf
+      - run: uv run --extra hf ruff check .
+      - run: uv run --extra hf mypy src
+      - run: uv run --extra hf nwb --version
+      - run: uv run --extra hf pytest -q
   web:
     runs-on: ubuntu-latest
     steps:

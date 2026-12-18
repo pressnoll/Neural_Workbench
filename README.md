@@ -1,16 +1,38 @@
-# Neural Workbench · Phase 0
+# Neural Workbench · Phase 1
 
-The web entry point displays the approved v9 design inside React. It uses sample data. The Python package currently exposes a version command and fixture tooling. Loading your own models and connecting them to the UI are future milestones.
+Inspect a trusted PyTorch model's architecture from a terminal. The separate React preview still displays sample data. Its parameter total now matches the included GrainNet example. The original v9 file is archived unchanged in docs.
+
+## Inspect a model
+
+From the project root with uv installed, run these commands. The first command prints a compact tree. The second returns JSON with every layer path, parameter shapes, counts and repeat ranges.
+
+```sh
+uv run nwb inspect examples/grain_net.py:build
+uv run nwb inspect tests/fixtures/models/mini_gpt.py:build --json
+uv run --extra hf nwb inspect --hf gpt2
+```
+
+The local target must be a Python file and a no-argument factory returning an nn.Module. Importing and calling a factory executes Python with your permissions. Only open trusted code. The child process has a 60-second timeout (change with --timeout). It is not a sandbox. Construction defaults to the meta device and blocks ordinary torch.load calls. Explicit device choices and custom code can still allocate memory or perform I/O.
+
+Hugging Face mode uses the config only and disables remote code. A local config directory works offline. Use the hf extra when running HF commands. The network test is opt-in via NWB_NETWORK=1.
+
+The empty path denotes the root. Each node counts distinct parameters in its subtree, so shared weights can appear in multiple siblings but only once at the root. Each group references the first child as its representative and includes both endpoints. Text shows one example per group. JSON retains all children. Phase 1 does not run forward or infer activation shapes. A source check warns about direct nonzero references in the top-level forward method.
+
+## Measurements
+
+GrainNet has 448 + 4,640 + 132 = 5,220 parameters. The archived mockup overstated the total by 64. MiniGPT has 44,416 parameters and four repeated blocks.
+
+Run `uv run --extra hf python scripts/bench_meta.py` to reproduce the Llama-style benchmark. On Linux, Python 3.12, PyTorch 2.16 CPU and Transformers 4.57.6, one run measured 23,572,403,200 parameters, 0.057 seconds construction after imports, 5.5 MiB resident growth and 346.5 MiB peak process RSS. No weights were downloaded. These measurements describe architecture construction only.
 
 ## Local setup
 
 Use Python 3.12, uv, Node 24 and pnpm 11.25.0. Run from the extracted project folder in PowerShell or a terminal.
 
 ```sh
-uv sync --locked
+uv sync --locked --extra hf
 pnpm -C web install --frozen-lockfile
 pnpm -C web exec playwright install chromium --only-shell
-uv run python scripts/check.py
+uv run --extra hf python scripts/check.py
 pnpm -C web dev
 ```
 

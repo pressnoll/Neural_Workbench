@@ -18,3 +18,13 @@ url="https://download.pytorch.org/whl/cpu"
 explicit=true
 [tool.ruff]
 extend-exclude=["bug_syntax.py"]
+
+[project.optional-dependencies]
+hf=["transformers>=4.51,<5","psutil"]
+[tool.pytest.ini_options]
+markers=["network: requires HF Hub"]
+
+[[tool.mypy.overrides]]
+module = ["transformers", "transformers.*"]
+follow_imports = "skip"
+ignore_missing_imports = true

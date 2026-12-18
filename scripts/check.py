@@ -4,10 +4,10 @@ import shutil
 import subprocess
 
 for command in (
-    "uv run ruff check .",
-    "uv run mypy src",
-    "uv run nwb --version",
-    "uv run pytest -q",
+    "uv run --extra hf ruff check .",
+    "uv run --extra hf mypy src",
+    "uv run --extra hf nwb --version",
+    "uv run --extra hf pytest -q",
     "pnpm -C web test --run",
     "pnpm -C web build",
     "pnpm -C web e2e",
