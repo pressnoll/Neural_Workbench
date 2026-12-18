@@ -1,5 +1,8 @@
 {
   "<root>": {
+    "input_dtypes": [
+      "int64"
+    ],
     "inputs": [
       [
         2,
@@ -11,9 +14,13 @@
       8,
       128
     ],
+    "output_dtype": "float32",
     "parameters": 44416
   },
   "blocks": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -26,9 +33,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 34176
   },
   "blocks.0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -41,9 +52,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 8544
   },
   "blocks.0.ff": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -56,9 +71,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 4256
   },
   "blocks.0.ff.0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -71,9 +90,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.0.ff.1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -86,9 +109,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 2112
   },
   "blocks.0.ff.2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -101,9 +128,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "blocks.0.ff.3": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -116,9 +147,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 2080
   },
   "blocks.0.norm": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -131,9 +166,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.0.proj": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -146,9 +185,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 1056
   },
   "blocks.0.qkv": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -161,9 +204,13 @@
       8,
       96
     ],
+    "output_dtype": "float32",
     "parameters": 3168
   },
   "blocks.1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -176,9 +223,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 8544
   },
   "blocks.1.ff": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -191,9 +242,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 4256
   },
   "blocks.1.ff.0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -206,9 +261,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.1.ff.1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -221,9 +280,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 2112
   },
   "blocks.1.ff.2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -236,9 +299,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "blocks.1.ff.3": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -251,9 +318,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 2080
   },
   "blocks.1.norm": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -266,9 +337,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.1.proj": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -281,9 +356,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 1056
   },
   "blocks.1.qkv": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -296,9 +375,13 @@
       8,
       96
     ],
+    "output_dtype": "float32",
     "parameters": 3168
   },
   "blocks.2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -311,9 +394,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 8544
   },
   "blocks.2.ff": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -326,9 +413,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 4256
   },
   "blocks.2.ff.0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -341,9 +432,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.2.ff.1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -356,9 +451,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 2112
   },
   "blocks.2.ff.2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -371,9 +470,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "blocks.2.ff.3": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -386,9 +489,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 2080
   },
   "blocks.2.norm": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -401,9 +508,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.2.proj": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -416,9 +527,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 1056
   },
   "blocks.2.qkv": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -431,9 +546,13 @@
       8,
       96
     ],
+    "output_dtype": "float32",
     "parameters": 3168
   },
   "blocks.3": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -446,9 +565,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 8544
   },
   "blocks.3.ff": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -461,9 +584,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 4256
   },
   "blocks.3.ff.0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -476,9 +603,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.3.ff.1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -491,9 +622,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 2112
   },
   "blocks.3.ff.2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -506,9 +641,13 @@
       8,
       64
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "blocks.3.ff.3": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -521,9 +660,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 2080
   },
   "blocks.3.norm": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -536,9 +679,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 64
   },
   "blocks.3.proj": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -551,9 +698,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 1056
   },
   "blocks.3.qkv": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -566,9 +717,13 @@
       8,
       96
     ],
+    "output_dtype": "float32",
     "parameters": 3168
   },
   "embedding": {
+    "input_dtypes": [
+      "int64"
+    ],
     "inputs": [
       [
         2,
@@ -580,9 +735,13 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 4096
   },
   "head": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -595,9 +754,13 @@
       8,
       128
     ],
+    "output_dtype": "float32",
     "parameters": 4096
   },
   "position": {
+    "input_dtypes": [
+      "int64"
+    ],
     "inputs": [
       [
         8
@@ -607,6 +770,7 @@
       8,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 2048
   }
 }

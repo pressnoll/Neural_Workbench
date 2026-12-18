@@ -1,5 +1,8 @@
 {
   "<root>": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -14,9 +17,13 @@
       16,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 251
   },
   "branch": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -31,9 +38,13 @@
       16,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 251
   },
   "branch.0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -48,9 +59,13 @@
       16,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 224
   },
   "branch.1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -65,9 +80,13 @@
       16,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "branch.2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -82,6 +101,7 @@
       16,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 27
   }
 }

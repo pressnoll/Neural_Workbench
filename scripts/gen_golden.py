@@ -18,6 +18,11 @@ def record(name):
         def hook(module, args, kwargs, result):
             data[path] = {
                 "inputs": [list(t.shape) for t in (*args, *kwargs.values())],
+                "input_dtypes": [
+                    str(t.dtype).removeprefix("torch.")
+                    for t in (*args, *kwargs.values())
+                ],
+                "output_dtype": str(result.dtype).removeprefix("torch."),
                 "output": list(result.shape),
                 "parameters": sum(t.numel() for t in module.parameters()),
             }

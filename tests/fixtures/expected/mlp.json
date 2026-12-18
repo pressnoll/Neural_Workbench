@@ -1,5 +1,8 @@
 {
   "0": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -10,9 +13,13 @@
       2,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 352
   },
   "1": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -23,9 +30,13 @@
       2,
       32
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "2": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -36,9 +47,13 @@
       2,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 528
   },
   "3": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -49,9 +64,13 @@
       2,
       16
     ],
+    "output_dtype": "float32",
     "parameters": 0
   },
   "4": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -62,9 +81,13 @@
       2,
       4
     ],
+    "output_dtype": "float32",
     "parameters": 68
   },
   "<root>": {
+    "input_dtypes": [
+      "float32"
+    ],
     "inputs": [
       [
         2,
@@ -75,6 +98,7 @@
       2,
       4
     ],
+    "output_dtype": "float32",
     "parameters": 948
   }
 }

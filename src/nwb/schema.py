@@ -18,7 +18,24 @@ class RolledGroup(BaseModel):
     representative: str
 
 
+class TensorInfo(BaseModel):
+    shape: list[int]
+    dtype: str
+
+
+class Call(BaseModel):
+    exec_index: int
+    in_shapes: list[TensorInfo]
+    out_shapes: list[TensorInfo] = []
+    completed: bool = False
+
+
 class Node(BaseModel):
+    exec_index: int | None = None
+    call_count: int = 0
+    calls: list[Call] = []
+    in_shapes: list[TensorInfo] = []
+    out_shapes: list[TensorInfo] = []
     id: str
     class_name: str = Field(serialization_alias="class", validation_alias="class")
     param_count: int
@@ -29,6 +46,7 @@ class Node(BaseModel):
 
 
 class LoaderError(BaseModel):
+    module_path: str | None = None
     type: str
     message: str
     file: str | None = None
@@ -37,9 +55,9 @@ class LoaderError(BaseModel):
 
 
 class Result(BaseModel):
-    schema_version: str = "0.1"
+    schema_version: str = "0.2"
     status: Literal["ok", "error"] = "ok"
     loaded_files: list[str] = []
     root: Node | None = None
-    warnings: list[dict[str, str]] = []
+    warnings: list[dict[str, str | int]] = []
     error: LoaderError | None = None

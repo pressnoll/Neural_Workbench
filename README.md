@@ -1,4 +1,4 @@
-# Neural Workbench · Phase 1
+# Neural Workbench · Phase 2
 
 Inspect a trusted PyTorch model's architecture from a terminal. The separate React preview still displays sample data. Its parameter total now matches the included GrainNet example. The original v9 file is archived unchanged in docs.
 
@@ -16,9 +16,36 @@ The local target must be a Python file and a no-argument factory returning an nn
 
 Hugging Face mode uses the config only and disables remote code. A local config directory works offline. Use the hf extra when running HF commands. The network test is opt-in via NWB_NETWORK=1.
 
-The empty path denotes the root. Each node counts distinct parameters in its subtree, so shared weights can appear in multiple siblings but only once at the root. Each group references the first child as its representative and includes both endpoints. Text shows one example per group. JSON retains all children. Phase 1 does not run forward or infer activation shapes. A source check warns about direct nonzero references in the top-level forward method.
+The empty path denotes the root. Each node counts distinct parameters in its subtree, so shared weights can appear in multiple siblings but only once at the root. Each group references the first child as its representative and includes both endpoints. Text shows one example per group. JSON retains all children. By default the inspector skips forward execution. A source check warns about direct nonzero references in the top-level forward method.
+
+## Trace tensor shapes
+
+The basic inspector remains structure-only. To run a forward pass in evaluation mode without gradients, supply one of the following options. The worker uses meta tensors without loading trained weights. Only inspect trusted Python code.
+
+```sh
+uv run nwb inspect examples/grain_net.py:build --input "input:float32[1,3,64,64]"
+uv run nwb inspect tests/fixtures/models/mini_gpt.py:build --forward --json
+uv run nwb inspect tests/fixtures/models/bug_shape.py:build --forward --json
+uv run nwb inspect tests/fixtures/models/bug_broadcast.py:build --warn-broadcast
+uv run --extra hf nwb inspect --hf gpt2 --input "input_ids:int64[1,16]"
+```
+
+- Repeat `--input` for several keyword arguments. Use the exact forward argument names. Explicit specifications replace the entire example dictionary. Dimensions are concrete nonnegative integers. Use empty brackets for a scalar.
+- With `--forward`, local models use the file's EXAMPLE_INPUT dictionary. HF configurations default to input_ids of type int64 and shape [1,128]. Some architectures need explicit inputs.
+- `--warn-broadcast` implies a forward pass. It reports a possible error once per user source line when a supported binary operation combines [N] and [N,1] into [N,N] for N greater than one. A warning alone does not fail the command. This opt-in check filters common Python tensor operations before checking ATen results with torch.utils._python_dispatch.TorchDispatchMode. Custom kernels and operations hidden inside compiled code can escape it.
+- The shape fixture intentionally exits with status 1. Module 1 expects 30 features but receives 20. JSON preserves the first layer's output and the failing layer's input. For nn.Sequential, a registration line can substitute for a missing user call site. Source location is best effort.
+
+### JSON schema 0.2
+
+The Phase 1 tree and repeat ranges remain available. Each node includes a zero-based exec_index, call_count, in_shapes and out_shapes for its first call. Calls are stored in entry order in calls, each with its own index, tensor lists and completed flag. A module with no calls has null exec_index and empty lists. Calls that started but did not return keep completed=false. An error includes module_path when known. The empty path refers to the root.
+
+Tensor entries contain shape and dtype. Nested sequences and mappings flatten in iteration order, positional arguments first, followed by keyword values. Non-tensor leaves are omitted. Module order is not a dataflow graph. The recorder cannot infer tensor values or data-dependent result lengths. Module hooks do not describe functional operations between layers.
+
+For example, GrainNet with a single RGB image starts at [1,3,64,64], reaches [1,16,32,32] after pooling, flattens to [1,32] and returns [1,4]. These are tensor dimensions, not classification scores.
 
 ## Measurements
+
+Run `uv run python -m scripts.bench_shapes` to compare 40 alternating pairs of warmed MiniGPT meta forwards after five warm-up pairs. With OMP_NUM_THREADS=1 on the Phase 2 validation machine, median forward time was 16.656 ms by default and 16.897 ms with broadcast checking (+1.4%). This includes hook execution but excludes startup, construction and hook registration. System load affects the difference. The optional detector is disabled by default.
 
 GrainNet has 448 + 4,640 + 132 = 5,220 parameters. The archived mockup overstated the total by 64. MiniGPT has 44,416 parameters and four repeated blocks.
 

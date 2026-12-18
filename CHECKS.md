@@ -16,3 +16,9 @@ The Playwright CDN connection reset here. The browser test used a separately ins
 Python 3.12 with the hf extra. 18 passed, 1 skipped in 57.29s. The skipped test requires opt-in access to the public Hugging Face Hub. The local GPT-2 configuration matched the CPU count. Ruff passed and mypy reported no issues in 10 source files. The lockfile check passed.
 
 Vitest passed (1 test), TypeScript and Vite built successfully, and the Playwright navigation test passed with Chromium. Hosted CI and other Python versions are unverified. See README.md for benchmark results.
+
+## Phase 2 local validation
+
+Python 3.12 with PyTorch 2.16 CPU and Transformers 4.57.6. The full pytest run reported 33 passed, 1 skipped in 65.63 seconds. Only the opt-in Hub test was skipped. Ruff lint and formatting passed. Mypy found no issues in 13 source files.
+
+CPU and meta tensor shapes and dtypes matched on the MLP, residual CNN, MiniGPT and locally configured two-layer GPT-2. Tests cover shared calls, nested outputs, CLI input precedence, error paths with partial results, hook cleanup, unsupported configurations, duplicate warnings and normal attention broadcasts. The shape fixture identifies module 1 at line 8. The broadcast fixture warns once at line 9. GrainNet returns [1,4] for [1,3,64,64]. These are backend checks. No live UI connection is included in Phase 2.
