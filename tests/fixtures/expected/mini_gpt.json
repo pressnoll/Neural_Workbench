@@ -1,0 +1,612 @@
+{
+  "<root>": {
+    "inputs": [
+      [
+        2,
+        8
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      128
+    ],
+    "parameters": 44416
+  },
+  "blocks": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 34176
+  },
+  "blocks.0": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 8544
+  },
+  "blocks.0.ff": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 4256
+  },
+  "blocks.0.ff.0": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.0.ff.1": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 2112
+  },
+  "blocks.0.ff.2": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 0
+  },
+  "blocks.0.ff.3": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 2080
+  },
+  "blocks.0.norm": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.0.proj": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 1056
+  },
+  "blocks.0.qkv": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      96
+    ],
+    "parameters": 3168
+  },
+  "blocks.1": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 8544
+  },
+  "blocks.1.ff": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 4256
+  },
+  "blocks.1.ff.0": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.1.ff.1": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 2112
+  },
+  "blocks.1.ff.2": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 0
+  },
+  "blocks.1.ff.3": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 2080
+  },
+  "blocks.1.norm": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.1.proj": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 1056
+  },
+  "blocks.1.qkv": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      96
+    ],
+    "parameters": 3168
+  },
+  "blocks.2": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 8544
+  },
+  "blocks.2.ff": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 4256
+  },
+  "blocks.2.ff.0": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.2.ff.1": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 2112
+  },
+  "blocks.2.ff.2": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 0
+  },
+  "blocks.2.ff.3": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 2080
+  },
+  "blocks.2.norm": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.2.proj": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 1056
+  },
+  "blocks.2.qkv": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      96
+    ],
+    "parameters": 3168
+  },
+  "blocks.3": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 8544
+  },
+  "blocks.3.ff": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 4256
+  },
+  "blocks.3.ff.0": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.3.ff.1": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 2112
+  },
+  "blocks.3.ff.2": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      64
+    ],
+    "parameters": 0
+  },
+  "blocks.3.ff.3": {
+    "inputs": [
+      [
+        2,
+        8,
+        64
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 2080
+  },
+  "blocks.3.norm": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 64
+  },
+  "blocks.3.proj": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 1056
+  },
+  "blocks.3.qkv": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      96
+    ],
+    "parameters": 3168
+  },
+  "embedding": {
+    "inputs": [
+      [
+        2,
+        8
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      32
+    ],
+    "parameters": 4096
+  },
+  "head": {
+    "inputs": [
+      [
+        2,
+        8,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      8,
+      128
+    ],
+    "parameters": 4096
+  },
+  "position": {
+    "inputs": [
+      [
+        8
+      ]
+    ],
+    "output": [
+      8,
+      32
+    ],
+    "parameters": 2048
+  }
+}

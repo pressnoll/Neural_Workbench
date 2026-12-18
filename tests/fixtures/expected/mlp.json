@@ -1,0 +1,80 @@
+{
+  "0": {
+    "inputs": [
+      [
+        2,
+        10
+      ]
+    ],
+    "output": [
+      2,
+      32
+    ],
+    "parameters": 352
+  },
+  "1": {
+    "inputs": [
+      [
+        2,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      32
+    ],
+    "parameters": 0
+  },
+  "2": {
+    "inputs": [
+      [
+        2,
+        32
+      ]
+    ],
+    "output": [
+      2,
+      16
+    ],
+    "parameters": 528
+  },
+  "3": {
+    "inputs": [
+      [
+        2,
+        16
+      ]
+    ],
+    "output": [
+      2,
+      16
+    ],
+    "parameters": 0
+  },
+  "4": {
+    "inputs": [
+      [
+        2,
+        16
+      ]
+    ],
+    "output": [
+      2,
+      4
+    ],
+    "parameters": 68
+  },
+  "<root>": {
+    "inputs": [
+      [
+        2,
+        10
+      ]
+    ],
+    "output": [
+      2,
+      4
+    ],
+    "parameters": 948
+  }
+}
