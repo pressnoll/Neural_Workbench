@@ -1,0 +1,375 @@
+{
+  "$defs": {
+    "Call": {
+      "properties": {
+        "exec_index": {
+          "title": "Exec Index",
+          "type": "integer"
+        },
+        "in_shapes": {
+          "items": {
+            "$ref": "#/$defs/TensorInfo"
+          },
+          "title": "In Shapes",
+          "type": "array"
+        },
+        "out_shapes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TensorInfo"
+          },
+          "title": "Out Shapes",
+          "type": "array"
+        },
+        "completed": {
+          "default": false,
+          "title": "Completed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "exec_index",
+        "in_shapes",
+        "out_shapes",
+        "completed"
+      ],
+      "title": "Call",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "LoaderError": {
+      "properties": {
+        "module_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Module Path"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hint"
+        }
+      },
+      "required": [
+        "module_path",
+        "type",
+        "message",
+        "file",
+        "line",
+        "hint"
+      ],
+      "title": "LoaderError",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Node": {
+      "properties": {
+        "exec_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exec Index"
+        },
+        "call_count": {
+          "default": 0,
+          "title": "Call Count",
+          "type": "integer"
+        },
+        "calls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Call"
+          },
+          "title": "Calls",
+          "type": "array"
+        },
+        "in_shapes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TensorInfo"
+          },
+          "title": "In Shapes",
+          "type": "array"
+        },
+        "out_shapes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TensorInfo"
+          },
+          "title": "Out Shapes",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "class": {
+          "title": "Class",
+          "type": "string"
+        },
+        "param_count": {
+          "title": "Param Count",
+          "type": "integer"
+        },
+        "extra_repr": {
+          "title": "Extra Repr",
+          "type": "string"
+        },
+        "own_params": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Own Params",
+          "type": "array"
+        },
+        "children": {
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "groups": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RolledGroup"
+          },
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "exec_index",
+        "call_count",
+        "calls",
+        "in_shapes",
+        "out_shapes",
+        "id",
+        "class",
+        "param_count",
+        "extra_repr",
+        "own_params",
+        "children",
+        "groups"
+      ],
+      "title": "Node",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Parameter": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "shape": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Shape",
+          "type": "array"
+        },
+        "dtype": {
+          "title": "Dtype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "shape",
+        "dtype"
+      ],
+      "title": "Parameter",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "RolledGroup": {
+      "properties": {
+        "first": {
+          "title": "First",
+          "type": "string"
+        },
+        "last": {
+          "title": "Last",
+          "type": "string"
+        },
+        "first_index": {
+          "title": "First Index",
+          "type": "integer"
+        },
+        "last_index": {
+          "title": "Last Index",
+          "type": "integer"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "representative": {
+          "title": "Representative",
+          "type": "string"
+        }
+      },
+      "required": [
+        "first",
+        "last",
+        "first_index",
+        "last_index",
+        "count",
+        "representative"
+      ],
+      "title": "RolledGroup",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "TensorInfo": {
+      "properties": {
+        "shape": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Shape",
+          "type": "array"
+        },
+        "dtype": {
+          "title": "Dtype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shape",
+        "dtype"
+      ],
+      "title": "TensorInfo",
+      "type": "object",
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": "0.2",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "default": "ok",
+      "enum": [
+        "ok",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "loaded_files": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Loaded Files",
+      "type": "array"
+    },
+    "root": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Node"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LoaderError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "loaded_files",
+    "root",
+    "warnings",
+    "error"
+  ],
+  "additionalProperties": false
+}

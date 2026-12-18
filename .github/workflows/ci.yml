@@ -35,6 +35,11 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm -C web install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv run --locked --no-dev python scripts/gen_types.py
+      - run: git diff --exit-code -- web/src/generated
       - run: pnpm -C web test --run
       - run: pnpm -C web build
       - run: pnpm -C web exec playwright install --with-deps chromium --only-shell

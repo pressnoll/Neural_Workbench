@@ -1,6 +1,47 @@
-# Neural Workbench · Phase 2
+# Neural Workbench · Phase 3
 
-Inspect a trusted PyTorch model's architecture from a terminal. The separate React preview still displays sample data. Its parameter total now matches the included GrainNet example. The original v9 file is archived unchanged in docs.
+Inspect a trusted PyTorch model, then explore the saved result in a React viewer. Phase 3 reads files locally. Watching Python files and refreshing automatically belong to Phase 4.
+
+## Open the viewer
+
+With Node 24 and pnpm 11.25.0, run these commands from the repository root.
+
+```sh
+pnpm -C web install --frozen-lockfile
+pnpm -C web dev
+```
+
+Open the URL printed by Vite. The selector includes GrainNet, MiniGPT, a small MLP, a residual CNN, a 23.6B-parameter structure and two diagnostic cases. All seven are saved inspections. The separate Design demo link opens the v9 prototype, whose graph, 3D, debugging and runtime views use simulated data.
+
+To inspect your own file, generate a schema 0.2 result with uv in a second terminal. Choose **Open JSON** in the viewer. The browser reads the selected file locally. It does not execute Python.
+
+```sh
+uv run nwb inspect examples/grain_net.py:build --input "input:float32[1,3,64,64]" --json > grain.json
+```
+
+Use UTF-8 when redirecting output. In Windows PowerShell 5.1, pipe through `Set-Content -Encoding utf8 grain.json` instead of using the default redirection encoding.
+
+- Click a row to inspect shapes, dtypes, call history and parameters. Click the model title for the root. Each row's bar shows its share of the parent. The inspector uses the entire model as its denominator.
+- On MiniGPT choose × 4 to unfold the four blocks. The representative shows the first block's individual count. Use the chevrons to inspect children. Search by path or class and use Enter or Shift+Enter to visit matches.
+- Focus the tree with Tab. Up and Down move, Left and Right fold or expand, Home and End jump, and Enter selects. Long outlines render a window around the visible rows.
+- Choose Shape mismatch to view partial results and the failed module. Locate restores its ancestors. Ordinary changes in tensor size do not trigger an error. The hierarchy is not a tensor dependency graph.
+
+![MiniGPT expanded](web/e2e/screenshots/mini-expanded.png)
+
+## Reproduce Phase 3
+
+Run after installing the web dependencies. The type generator converts the serialized Pydantic schema into runtime validation rules and TypeScript interfaces. CI checks for drift. Only regenerate fixtures when changing the reference models or their inspection results.
+
+```sh
+uv run python scripts/gen_types.py
+uv run --extra hf python scripts/gen_viewer.py
+pnpm -C web test --run
+pnpm -C web build
+pnpm -C web exec playwright install chromium --only-shell
+pnpm -C web e2e
+```
+
+The production build replaces the generated directory src/nwb/web_dist. To preview it locally, run `pnpm -C web exec vite preview --outDir ../src/nwb/web_dist`. The browser tests use the built app and refresh the screenshots under web/e2e/screenshots.
 
 ## Inspect a model
 
