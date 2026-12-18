@@ -21,10 +21,11 @@ import { Outline } from "./components/Outline";
 import { Inspector } from "./components/Inspector";
 import { count } from "./components/Card";
 import "./style.css";
+import { live, useLive, type Snapshot } from "./live";
 
 type Inspection = { ticket: number; name: string; id: string; result: Result };
 export function App() {
-  const [model, setModel] = useState<Inspection>();
+  const [saved, setModel] = useState<Inspection>();
   const [notice, report] = useState("");
   const [dark, theme] = useState(false);
   const input = useRef<HTMLInputElement>(null),
@@ -51,8 +52,22 @@ export function App() {
     }
   }
   useEffect(() => {
-    void load("grain_net");
+    if (!live) void load("grain_net");
   }, []);
+  const { snapshot, offline } = useLive();
+  const [partial, setPartial] = useState(false);
+  const failed = !!snapshot?.result?.error;
+  const retained = !!(failed && snapshot?.last_good);
+  const showPartial = retained && partial && !!snapshot?.result?.root;
+  useEffect(() => setPartial(false), [snapshot?.revision]);
+  const current = showPartial
+    ? snapshot?.result
+    : (snapshot?.last_good ?? snapshot?.result);
+  const model = live
+    ? current && snapshot
+      ? { name: snapshot.name, ticket: 0, id: "live", result: current }
+      : undefined
+    : saved;
   return (
     <div className={"app" + (dark ? " dark" : "")}>
       <header>
@@ -61,42 +76,66 @@ export function App() {
           Neural Workbench
         </div>
         <span className="slash">/</span>
-        <select
-          aria-label="Model"
-          value={model?.id ?? "grain_net"}
-          onChange={(e) => load(e.target.value as Sample)}
-        >
-          {model?.id === "local" && <option value="local">{model.name}</option>}
-          {Object.entries(samples).map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <div className="spacer" />
-        <a
-          href="./prototype.html"
-          target="_blank"
-          rel="noreferrer"
-          title="Open v9 sample views"
-        >
-          Design demo <ExternalLink />
-        </a>
-        <button className="open" onClick={() => input.current?.click()}>
-          <FolderOpen />
-          Open JSON
-        </button>
-        <input
-          type="file"
-          accept=".json,application/json"
-          hidden
-          ref={input}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void load("grain_net", file);
-            e.target.value = "";
-          }}
-        />
+        {live ? (
+          <>
+            <span className="liveName">{snapshot?.name}</span>
+            <div className="spacer" />
+            <span role="status" className="liveStatus">
+              {offline
+                ? "Reconnecting…"
+                : snapshot?.status === "ok"
+                  ? "Live"
+                  : snapshot?.status === "running"
+                    ? "Inspecting…"
+                    : snapshot?.status === "timeout"
+                      ? "Timed out"
+                      : failed
+                        ? "Error"
+                        : "Connecting…"}
+            </span>
+          </>
+        ) : (
+          <>
+            <select
+              aria-label="Model"
+              value={model?.id ?? "grain_net"}
+              onChange={(e) => load(e.target.value as Sample)}
+            >
+              {model?.id === "local" && (
+                <option value="local">{model.name}</option>
+              )}
+              {Object.entries(samples).map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <div className="spacer" />
+            <a
+              href="./prototype.html"
+              target="_blank"
+              rel="noreferrer"
+              title="Open v9 sample views"
+            >
+              Design demo <ExternalLink />
+            </a>
+            <button className="open" onClick={() => input.current?.click()}>
+              <FolderOpen />
+              Open JSON
+            </button>
+            <input
+              type="file"
+              accept=".json,application/json"
+              hidden
+              ref={input}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void load("grain_net", file);
+                e.target.value = "";
+              }}
+            />
+          </>
+        )}
         <button
           aria-label="Switch theme"
           title="Switch theme"
@@ -113,18 +152,66 @@ export function App() {
           </button>
         </div>
       )}
+      {retained && snapshot?.result?.error && (
+        <div className="liveFailure" role="alert">
+          <TriangleAlert />
+          <div>
+            <b>
+              {showPartial ? "Partial result" : "Last successful model"} ·{" "}
+              {snapshot.result.error.module_path != null &&
+                "Module " +
+                  (snapshot.result.error.module_path || "root") +
+                  " · "}
+              {snapshot.result.error.type}
+            </b>{" "}
+            {snapshot.result.error.message}
+            <small>
+              {snapshot.result.error.file}
+              {snapshot.result.error.line
+                ? ":" + snapshot.result.error.line
+                : ""}{" "}
+              {snapshot.result.error.hint}
+            </small>
+          </div>
+          {snapshot.result.root && (
+            <button onClick={() => setPartial(!partial)}>
+              {showPartial ? "Last good model" : "Inspect partial result"}
+            </button>
+          )}
+        </div>
+      )}
       {model ? (
-        <Workspace key={model.ticket} model={model} />
+        <Workspace
+          key={model.ticket}
+          model={model}
+          snapshot={snapshot}
+          stale={retained && !showPartial}
+        />
       ) : (
-        <p>Loading inspection…</p>
+        <p className="loading">
+          {live
+            ? "Waiting for the first local inspection…"
+            : "Loading inspection…"}
+        </p>
       )}
     </div>
   );
 }
 
-function Workspace({ model }: { model: Inspection }) {
+function Workspace({
+  model,
+  snapshot,
+  stale,
+}: {
+  model: Inspection;
+  snapshot?: Snapshot;
+  stale: boolean;
+}) {
   const { name, result } = model;
   const [s, dispatch] = useReducer(reduce, result, start);
+  useEffect(() => {
+    dispatch({ type: "load", result });
+  }, [result]);
   const [panel, setPanel] = useState(() => window.innerWidth > 760);
   const [cursor, setCursor] = useState(0);
   const [jump, requestJump] = useState(0);
@@ -152,7 +239,10 @@ function Workspace({ model }: { model: Inspection }) {
   }
   return (
     <>
-      <div id="workspace" className={panel && root ? "withPanel" : ""}>
+      <div
+        id="workspace"
+        className={(panel && root ? "withPanel" : "") + (stale ? " stale" : "")}
+      >
         <main>
           <div className="head">
             <div>
@@ -188,7 +278,7 @@ function Workspace({ model }: { model: Inspection }) {
               View {result.warnings.length} inspection warning(s)
             </button>
           )}
-          {err && (
+          {err && !snapshot?.last_good && (
             <div className="failure" role="alert">
               <TriangleAlert />
               <div>
@@ -309,15 +399,30 @@ function Workspace({ model }: { model: Inspection }) {
             >
               <X />
             </button>
-            <Inspector node={selected} result={result} />
+            <Inspector
+              node={selected}
+              result={result}
+              editor={snapshot?.editor}
+            />
           </div>
         )}
       </div>
       <footer>
         <i />
-        {model.id === "local" ? "Local file" : "Saved inspection"}　/　
+        {live
+          ? "Local session"
+          : model.id === "local"
+            ? "Local file"
+            : "Saved inspection"}
+        　/　
         {result.loaded_files[0] ?? name}
         <div className="spacer" />
+        {snapshot?.duration_ms != null && (
+          <span>
+            Run {snapshot.revision} · {(snapshot.duration_ms / 1000).toFixed(2)}{" "}
+            s
+          </span>
+        )}
         Schema {result.schema_version}
       </footer>
     </>

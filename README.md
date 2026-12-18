@@ -1,8 +1,45 @@
-# Neural Workbench · Phase 3
+# Neural Workbench · Phase 4
 
-Inspect a trusted PyTorch model, then explore the saved result in a React viewer. Phase 3 reads files locally. Watching Python files and refreshing automatically belong to Phase 4.
+Inspect a trusted PyTorch model as you edit it. Run the local server for live updates or open saved inspection JSON in the standalone viewer.
 
-## Open the viewer
+## Start a live session
+
+From the repository root, use uv, Python 3.12, Node 24 and pnpm 11.25.0. Build the viewer on first use and after changing the web source.
+
+```sh
+uv sync --locked
+pnpm -C web install --frozen-lockfile
+pnpm -C web build
+uv run nwb serve examples/grain_net.py:build --input "input:float32[1,3,64,64]" --open
+```
+
+The browser opens [the local viewer](http://127.0.0.1:8765/). Stop the server with Ctrl+C. GrainNet starts at 5,220 parameters. In a working copy, change the classifier from four to five outputs and save. The total should become 5,253 and the output should be [1,5]. Undo the edit and save again to restore the original model.
+
+Use `uv run nwb serve tests/fixtures/models/mini_gpt.py:build --open` for an example that supplies its own inputs. Explicit --input arguments replace EXAMPLE_INPUT. If neither is available, live mode inspects structure alone. Repeat --input for several tensors. Add --warn-broadcast to check for vector/column broadcasts during a forward pass.
+
+**Only serve trusted code.** The factory and imports run with your permissions in the model directory on every inspection. The worker is a separate process, not a sandbox. The server binds to 127.0.0.1 and accepts local Host and Origin values on the selected port. Do not expose it through a public proxy. Results can contain absolute source paths. Review saved JSON before sharing it.
+
+### What happens on save
+
+- The watcher follows the entry file and imported Python files under its directory. After a 300 ms quiet period, it launches a fresh worker. A newer change cancels obsolete work. The default timeout is 60 seconds. Use --timeout 20 or --port 8766 to override the defaults.
+- The server keeps the last good model in memory. A failed run leaves that model dimmed and reports the error. Choose **Inspect partial result** to inspect any recorded tensors, then **Last good model** to return. A successful save clears the error. The viewer attempts to retain layer selection, open groups and search by module path.
+- Click the file and line in the inspector to open VS Code. Source locations prefer construction sites and fall back to the class definition. Configure another registered editor, for example `--editor-url "cursor://file/{path}:{line}"`. Supported schemes include vscode, vscode-insiders, cursor, pycharm, idea and zed.
+- The server serves the built viewer at /, exposes GET /api/state and sends snapshots on /ws. Each snapshot carries status, revision, result and last_good. The worker reserves stdout for one JSON result. The parent enforces deadlines and discards model logging. Schema 0.2 adds optional node.source with file and line, so older snapshots remain readable.
+
+### Save-to-browser latency
+
+Playwright measured 10 successive saved layer-size changes per model. Each interval starts before writing the file and ends when Chromium displays the expected parameter count. These are local Linux workspace measurements, with other checks running during part of the measurement. They are not a laptop benchmark.
+
+| Model | Median | Maximum | Median worker interval |
+| --- | ---: | ---: | ---: |
+| MLP | 4.369 s | 6.586 s | 4.022 s |
+| MiniGPT | 5.121 s | 11.369 s | 4.775 s |
+
+Both medians exceeded the two-second goal here. The worker interval includes process startup, imports, inspection, serialization and shutdown. It accounts for most of the delay. The quiet period, file events and browser update together accounted for roughly 0.35 s outside that interval. The worker starts fresh for each run to avoid retaining user imports. The Phase 2 warm forward benchmark excludes process overhead.
+
+To reproduce after installing the browser and building the app, set NWB_BENCH=1 in your environment and run `pnpm -C web exec playwright test live.ts --workers=1`. The regular suite uses a single edit per model plus failure and recovery checks.
+
+## Open the saved-file viewer
 
 With Node 24 and pnpm 11.25.0, run these commands from the repository root.
 
@@ -28,7 +65,7 @@ Use UTF-8 when redirecting output. In Windows PowerShell 5.1, pipe through `Set-
 
 ![MiniGPT expanded](web/e2e/screenshots/mini-expanded.png)
 
-## Reproduce Phase 3
+## Reproduce the viewer checks
 
 Run after installing the web dependencies. The type generator converts the serialized Pydantic schema into runtime validation rules and TypeScript interfaces. CI checks for drift. Only regenerate fixtures when changing the reference models or their inspection results.
 
@@ -74,7 +111,7 @@ uv run --extra hf nwb inspect --hf gpt2 --input "input_ids:int64[1,16]"
 - Repeat `--input` for several keyword arguments. Use the exact forward argument names. Explicit specifications replace the entire example dictionary. Dimensions are concrete nonnegative integers. Use empty brackets for a scalar.
 - With `--forward`, local models use the file's EXAMPLE_INPUT dictionary. HF configurations default to input_ids of type int64 and shape [1,128]. Some architectures need explicit inputs.
 - `--warn-broadcast` implies a forward pass. It reports a possible error once per user source line when a supported binary operation combines [N] and [N,1] into [N,N] for N greater than one. A warning alone does not fail the command. This opt-in check filters common Python tensor operations before checking ATen results with torch.utils._python_dispatch.TorchDispatchMode. Custom kernels and operations hidden inside compiled code can escape it.
-- The shape fixture intentionally exits with status 1. Module 1 expects 30 features but receives 20. JSON preserves the first layer's output and the failing layer's input. For nn.Sequential, a registration line can substitute for a missing user call site. Source location is best effort.
+- The shape fixture intentionally exits with status 1. Module 1 expects 30 features but receives 20. JSON preserves the first layer's output and the failing layer's input. For nn.Sequential, a construction line can substitute for a missing user call site. Source location is best effort.
 
 ### JSON schema 0.2
 

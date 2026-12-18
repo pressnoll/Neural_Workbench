@@ -11,9 +11,9 @@ web = Path(__file__).resolve().parents[1] / "web"
 out = web / "src/generated"
 out.mkdir(exist_ok=True)
 schema = Result.model_json_schema(mode="serialization")
-# model_dump_json includes all defaults. The viewer requires those keys.
+# Pre-live 0.2 snapshots omit source. Keep all other serialized defaults required.
 for model in [schema, *schema["$defs"].values()]:
-    model["required"] = list(model["properties"])
+    model["required"] = [k for k in model["properties"] if k != "source"]
     model["additionalProperties"] = False
 (out / "result.json").write_text(json.dumps(schema, indent=2) + "\n", encoding="utf8")
 subprocess.run(

@@ -1,3 +1,4 @@
+import { editorLink } from "../live";
 import type { Node, Result, TensorInfo } from "../generated/result";
 import { count, shape } from "./Card";
 function Tensors({ items, label }: { items: TensorInfo[]; label: string }) {
@@ -14,13 +15,30 @@ function Tensors({ items, label }: { items: TensorInfo[]; label: string }) {
     </div>
   );
 }
-export function Inspector({ node: n, result }: { node: Node; result: Result }) {
+export function Inspector({
+  node: n,
+  result,
+  editor,
+}: {
+  node: Node;
+  result: Result;
+  editor?: string;
+}) {
   const total = result.root!.param_count;
   return (
     <aside aria-label="Inspector">
       <h3>Inspector</h3>
       <h2>{n.class}</h2>
       <code>{n.id || "Model root"}</code>
+      {editor && n.source && (
+        <a
+          className="source"
+          title={n.source.file}
+          href={editorLink(n.source.file, n.source.line, editor)}
+        >
+          {n.source.file.split(/[\\/]/).pop()}:{n.source.line} ↗
+        </a>
+      )}
       {n.extra_repr && <p>{n.extra_repr}</p>}
       {result.warnings.map((w, i) => (
         <p key={i} className="warn">

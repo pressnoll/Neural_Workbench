@@ -1,0 +1,145 @@
+import { test, expect } from "@playwright/test";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { existsSync } from "node:fs";
+
+const python = resolve(
+  process.platform === "win32"
+    ? "../.venv/Scripts/python.exe"
+    : "../.venv/bin/python",
+);
+function median(values: number[]) {
+  const v = values.slice().sort((a, b) => a - b);
+  return (v[4] + v[5]) / 2;
+}
+for (const name of ["mlp", "mini_gpt"]) {
+  test("live edits " + name, async ({ page, request }) => {
+    test.skip(
+      !existsSync(python),
+      "Install the Python project before running live tests",
+    );
+    test.setTimeout(480000);
+    const dir = await mkdtemp(join(tmpdir(), "nwb-"));
+    const file = join(dir, name + ".py");
+    const original = await readFile(
+      "../tests/fixtures/models/" + name + ".py",
+      "utf8",
+    );
+    await writeFile(file, original);
+    const sock = createServer();
+    sock.listen(0, "127.0.0.1");
+    await once(sock, "listening");
+    const addr = sock.address();
+    if (!addr || typeof addr === "string") throw Error("No port");
+    const port = addr.port;
+    sock.close();
+    await once(sock, "close");
+    const url = "http://127.0.0.1:" + port;
+    const child = spawn(
+      python,
+      ["-m", "nwb.cli", "serve", file + ":build", "--port", String(port)],
+      {
+        stdio: ["ignore", "ignore", "inherit"],
+        env: { ...process.env, OMP_NUM_THREADS: "1" },
+      },
+    );
+    try {
+      await expect
+        .poll(
+          async () => {
+            try {
+              return (await request.get(url + "/api/state")).status();
+            } catch {
+              return 0;
+            }
+          },
+          { timeout: 20000 },
+        )
+        .toBe(200);
+      await page.goto(url);
+      const total = page.locator(".summary strong");
+      const base = name === "mlp" ? 948 : 44416;
+      const expectCount = async (n: number) =>
+        expect(total).toHaveText(n.toLocaleString("en-US"), { timeout: 60000 });
+      await expectCount(base);
+      await expect(page.locator("aside a.source")).toHaveAttribute(
+        "href",
+        /^vscode:\/\/file\//,
+      );
+      const elapsed: number[] = [],
+        workers: number[] = [];
+      const rounds = process.env.NWB_BENCH === "1" ? 10 : 1;
+      for (let i = 1; i <= rounds; i++) {
+        const next =
+          name === "mlp"
+            ? original.replace("Linear(16, 4)", "Linear(16, " + (4 + i) + ")")
+            : original.replace(
+                "Linear(32, 128,",
+                "Linear(32, " + (128 + i) + ",",
+              );
+        const expected = (base + i * (name === "mlp" ? 17 : 32)).toLocaleString(
+          "en-US",
+        );
+        const start = Date.now();
+        await writeFile(file, next);
+        await page.waitForFunction(
+          (count) =>
+            document.querySelector(".summary strong")?.textContent === count,
+          expected,
+          { timeout: 65000 },
+        );
+        elapsed.push(Date.now() - start);
+        workers.push(
+          (await (await request.get(url + "/api/state")).json()).duration_ms,
+        );
+        console.log(name, i, elapsed.at(-1), workers.at(-1));
+      }
+      if (rounds === 10)
+        console.log(
+          name,
+          "median",
+          median(elapsed),
+          "max",
+          Math.max(...elapsed),
+          "runner median",
+          median(workers),
+        );
+      if (name === "mlp") {
+        await writeFile(
+          file,
+          original.replace("Linear(16, 4)", "Linear(30, 4)"),
+        );
+        await expect(page.locator(".liveFailure")).toContainText(
+          "expected 30",
+          { timeout: 60000 },
+        );
+        await page
+          .getByRole("button", { name: "Inspect partial result" })
+          .click();
+        await expect(page.locator(".failed")).toHaveAttribute("data-path", "4");
+        await page.getByRole("button", { name: "Last good model" }).click();
+        await expectCount(base + rounds * 17);
+      }
+      await writeFile(file, "def build(\n");
+      await expect(page.locator(".liveFailure")).toContainText("SyntaxError", {
+        timeout: 60000,
+      });
+      await expect(page.locator("#workspace")).toHaveClass(/stale/);
+      await expectCount(base + rounds * (name === "mlp" ? 17 : 32));
+      await writeFile(file, original);
+      await expectCount(base);
+      await expect(page.locator(".liveFailure")).toHaveCount(0);
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) {
+        const done = once(child, "exit");
+        child.kill();
+        await done;
+      }
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+}

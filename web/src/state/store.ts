@@ -79,7 +79,21 @@ export function start(result: Result): State {
   };
 }
 export function reduce(s: State, a: Action): State {
-  if (a.type === "load") return start(a.result);
+  if (a.type === "load") {
+    if (a.result === s.result) return s;
+    const next = start(a.result);
+    if (!a.result.root || a.result.error) return next;
+    const open = new Set(s.open);
+    if (s.query) reveal(a.result.root, (n) => match(n, s.query), open);
+    return {
+      ...s,
+      result: a.result,
+      open,
+      selected: all(a.result.root).some((n) => n.id === s.selected)
+        ? s.selected
+        : "",
+    };
+  }
   const root = s.result.root;
   if (!root) return s;
   if (a.type === "collapse" || a.type === "failure") return start(s.result);

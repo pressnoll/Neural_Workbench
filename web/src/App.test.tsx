@@ -41,3 +41,28 @@ test("reveal failure on load and inside a rolled group", async () => {
   });
   expect(visible(s).some((r) => r.node.id === s.selected)).toBe(true);
 });
+import { editorLink } from "./live";
+test("editor paths", () => {
+  const template = "vscode://file/{path}:{line}";
+  expect(editorLink("/tmp/one two/a#b.py", 3, template)).toBe(
+    "vscode://file/tmp/one%20two/a%23b.py:3",
+  );
+  expect(editorLink("C:\\Users\\Test Name\\net.py", 9, template)).toBe(
+    "vscode://file/C:/Users/Test%20Name/net.py:9",
+  );
+  expect(
+    editorLink("/tmp/model.py", 5, "pycharm://open?file={path}&line={line}"),
+  ).toBe("pycharm://open?file=/tmp/model.py&line=5");
+});
+
+test("a reload keeps the selected layer, open groups and search", async () => {
+  const first = await example("mini_gpt");
+  let state = reduce(start(first), { type: "search", id: "qkv" });
+  state = reduce(state, { type: "select", id: "blocks.2.qkv" });
+  const next = reduce(state, { type: "load", result: structuredClone(first) });
+  expect(next.selected).toBe("blocks.2.qkv");
+  expect(next.query).toBe("qkv");
+  expect(visible(next).some((r) => r.node.id === next.selected)).toBe(true);
+  const removed = reduce(next, { type: "load", result: await example("mlp") });
+  expect(removed.selected).toBe("");
+});

@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
-  testMatch: "**/views.ts",
+  testMatch: ["**/views.ts", "**/live.ts"],
   webServer: {
     command:
       "pnpm exec vite preview --outDir ../src/nwb/web_dist --port 5173 --strictPort",

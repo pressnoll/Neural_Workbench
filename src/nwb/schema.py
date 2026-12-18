@@ -30,7 +30,13 @@ class Call(BaseModel):
     completed: bool = False
 
 
+class Source(BaseModel):
+    file: str
+    line: int
+
+
 class Node(BaseModel):
+    source: Source | None = None
     exec_index: int | None = None
     call_count: int = 0
     calls: list[Call] = []

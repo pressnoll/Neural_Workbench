@@ -26,6 +26,13 @@ def generate(name, *args):
         raise RuntimeError(data["error"])
     if name == "llama" and data["root"]["param_count"] != 23572403200:
         raise ValueError("Unexpected benchmark configuration")
+
+    def portable(node):
+        node.pop("source", None)
+        for child in node["children"]:
+            portable(child)
+
+    portable(data["root"])
     # Keep repository paths portable and avoid publishing workstation paths.
     for entry in [data["error"], *data["warnings"]]:
         if entry and entry.get("file"):

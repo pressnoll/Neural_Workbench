@@ -110,6 +110,17 @@
     },
     "Node": {
       "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "exec_index": {
           "anyOf": [
             {
@@ -271,6 +282,25 @@
         "representative"
       ],
       "title": "RolledGroup",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Source": {
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "line"
+      ],
+      "title": "Source",
       "type": "object",
       "additionalProperties": false
     },

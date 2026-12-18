@@ -8,6 +8,8 @@
 export type SchemaVersion = string;
 export type Status = "ok" | "error";
 export type LoadedFiles = string[];
+export type File = string;
+export type Line = number;
 export type ExecIndex = number | null;
 export type CallCount = number;
 export type ExecIndex1 = number;
@@ -41,8 +43,8 @@ export type Warnings = {
 export type ModulePath = string | null;
 export type Type = string;
 export type Message = string;
-export type File = string | null;
-export type Line = number | null;
+export type File1 = string | null;
+export type Line1 = number | null;
 export type Hint = string | null;
 
 export interface Result {
@@ -54,6 +56,7 @@ export interface Result {
   error: LoaderError | null;
 }
 export interface Node {
+  source?: Source | null;
   exec_index: ExecIndex;
   call_count: CallCount;
   calls: Calls;
@@ -66,6 +69,10 @@ export interface Node {
   own_params: OwnParams;
   children: Children;
   groups: Groups;
+}
+export interface Source {
+  file: File;
+  line: Line;
 }
 export interface Call {
   exec_index: ExecIndex1;
@@ -94,7 +101,7 @@ export interface LoaderError {
   module_path: ModulePath;
   type: Type;
   message: Message;
-  file: File;
-  line: Line;
+  file: File1;
+  line: Line1;
   hint: Hint;
 }

@@ -30,3 +30,11 @@ The viewer loads seven CLI fixtures. Repeated generation of the serialized schem
 The 23,572,403,200-parameter example rendered 43 descendant elements in the outline at first paint, below the 300-element limit. It stayed below 300 after expanding all and jumping to the final layer. This counts outline elements only.
 
 Visual review at 1280 × 720 found the collapsed MiniGPT representative labelled × 4, the expanded qkv projection with 3,168 parameters and its weight and bias table, and the second Linear outlined in red with its last input and no fabricated output. Parameter bars and scrolled row alignment were corrected before the final screenshots. The narrow search prompt also fits the mobile layout. This phase reads snapshots only.
+
+## Phase 4 local validation
+
+On Linux with Python 3.12, pytest reported 43 passed, 1 skipped in 142.66 seconds. The skipped test requires live Hugging Face Hub access. Starlette warned that its TestClient integration with httpx is deprecated. Ruff lint and formatting, mypy (16 source files), TypeScript and schema regeneration passed.
+
+Vitest passed 13 tests. Chromium passed six Playwright tests against the production build. Live cases covered saved changes, the failed layer and partial tensors, a dimmed previous model after a syntax error and automatic recovery. Server tests also covered local imported files, rapid edits, cancellation, timeouts and rejection of non-local connections. The README records ten-edit timing runs for MLP and MiniGPT. Both medians exceeded the two-second goal.
+
+Windows path formatting was tested locally. The workflow includes Windows with Python 3.12, but this local run did not execute on Windows.
