@@ -1,3 +1,4 @@
+import { FirstInspection } from "./FirstInspection";
 import { Diagnostics } from "./Diagnostics";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
@@ -70,6 +71,7 @@ export function App() {
       ? { name: snapshot.name, ticket: 0, id: "live", result: current }
       : undefined
     : saved;
+  const first = live && !offline && !model && snapshot?.status === "running";
   return (
     <div className={"app" + (dark ? " dark" : "")}>
       <header>
@@ -77,8 +79,10 @@ export function App() {
           <Layers3 />
           Neural Workbench
         </div>
-        <span className="slash">/</span>
-        {live ? (
+        {!first && <span className="slash">/</span>}
+        {first ? (
+          <div className="spacer" />
+        ) : live ? (
           <>
             <span className="liveName">{snapshot?.name}</span>
             <div className="spacer" />
@@ -170,7 +174,9 @@ export function App() {
             : undefined
         }
       />
-      {model ? (
+      {first ? (
+        <FirstInspection name={snapshot.name} dark={dark} />
+      ) : model ? (
         <Workspace
           key={model.ticket}
           model={model}
@@ -180,9 +186,11 @@ export function App() {
         />
       ) : (
         <p className="loading">
-          {live
-            ? "Waiting for the first local inspection…"
-            : "Loading inspection…"}
+          {offline
+            ? "Reconnecting to the local inspector…"
+            : live
+              ? "Waiting for the first local inspection…"
+              : "Loading inspection…"}
         </p>
       )}
     </div>

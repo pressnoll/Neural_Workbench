@@ -98,3 +98,85 @@ test("narrow screens and local warnings", async ({ page }) => {
   ).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "test-results/mobile.png" });
 });
+
+import { readFileSync } from "node:fs";
+const grain = JSON.parse(readFileSync("src/fixtures/grain_net.json", "utf8"));
+const failure = JSON.parse(readFileSync("src/fixtures/bug_shape.json", "utf8"));
+
+for (const fails of [false, true]) {
+  test(
+    "first inspection exits to " +
+      (fails ? "diagnostics" : "results and quiet reinspection"),
+    async ({ page }) => {
+      test.setTimeout(90000);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      // Serve the same live marker as the Python server.
+      await page.route("/", async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          body: (await response.text()).replace(
+            "<head>",
+            '<head><meta name="nwb-live" content="1">',
+          ),
+        });
+      });
+      if (fails)
+        await page.addInitScript(() => {
+          HTMLCanvasElement.prototype.getContext = () => null;
+        });
+      let send: (data: string) => void;
+      const run = {
+        status: "running",
+        name: "custom_model.py",
+        revision: 1,
+        last_good: null,
+        result: null,
+      };
+      await page.routeWebSocket("**/ws", (ws) => {
+        send = (data) => ws.send(data);
+        send(JSON.stringify(run));
+      });
+      await page.goto("/");
+      await expect(page.locator(".scanView h1")).toHaveText("custom_model.py");
+      await expect(page.locator("header")).not.toContainText("custom_model.py");
+      await expect(page.locator(".scanView button")).toHaveCount(0);
+      await page.getByRole("button", { name: "Switch theme" }).click();
+      await expect(page.locator(".app")).toHaveClass(/dark/);
+      if (fails) {
+        await expect(page.locator(".fallback")).toBeVisible();
+        send!(JSON.stringify({ ...run, status: "error", result: failure }));
+        await expect(page.locator(".dxBar")).toContainText(
+          "Input dimension mismatch",
+        );
+      } else {
+        const webgl = await page.evaluate(
+          () => !!document.createElement("canvas").getContext("webgl2"),
+        );
+        await expect(
+          page.locator(webgl ? ".scanView canvas" : ".scanView .fallback"),
+        ).toBeVisible({ timeout: 45000 });
+        send!(
+          JSON.stringify({
+            ...run,
+            status: "ok",
+            result: grain,
+            last_good: grain,
+          }),
+        );
+        await expect(page.locator("#workspace")).toBeVisible();
+        send!(
+          JSON.stringify({
+            ...run,
+            revision: 2,
+            result: grain,
+            last_good: grain,
+          }),
+        );
+        await expect(page.locator(".liveStatus")).toHaveText("Inspecting…");
+        await expect(page.locator("#workspace")).toBeVisible();
+      }
+      await expect(page.locator(".scanView")).toHaveCount(0);
+    },
+  );
+}

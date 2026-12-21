@@ -1,0 +1,180 @@
+.scanView {
+  color: var(--ink);
+  font:
+    14px "Manrope Variable",
+    sans-serif;
+  --ink: #102742;
+  --accent: #1465ac;
+  --header: #f7fbffbf;
+  --sky: #edf5ff;
+  --a: #acf1f58c;
+  --b: #c8c1ff99;
+  --c: #accdf6a6;
+  --mist: #ffffffbe;
+  --fine: #5180b5;
+  --wave: #6588cf;
+}
+.dark .scanView {
+  --ink: #e8f2ff;
+  --accent: #68e5ef;
+  --header: #091329cc;
+  --sky: #070e22;
+  --a: #00667766;
+  --b: #34298177;
+  --c: #13407166;
+  --mist: #10274888;
+  --fine: #5889bc;
+  --wave: #5ea4ef;
+}
+.scanView {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 58% 64% at 47% 46%, var(--mist), transparent),
+    radial-gradient(ellipse 55% 60% at 90% 18%, var(--a), transparent),
+    radial-gradient(ellipse 72% 61% at 81% 107%, var(--b), transparent),
+    radial-gradient(ellipse 48% 68% at 0% 78%, var(--c), transparent),
+    var(--sky);
+}
+.scanView:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--fine) 0.85px, transparent 1px) center/23px
+    23px;
+  opacity: 0.25;
+  mask-image: linear-gradient(
+    150deg,
+    transparent 8%,
+    black 48%,
+    transparent 96%
+  );
+  z-index: -1;
+}
+.scanView .waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--wave);
+  stroke-width: 0.8;
+  opacity: 0.23;
+  z-index: -1;
+}
+.scanView .label {
+  position: absolute;
+  top: clamp(18px, 5vh, 60px);
+  left: 5.5vw;
+  pointer-events: none;
+  z-index: 1;
+}
+.scanView .label div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+}
+.scanView .label svg {
+  width: 17px;
+}
+.scanView h1 {
+  font-size: clamp(23px, 2.3vw, 38px);
+  font-weight: 720;
+  letter-spacing: -0.046em;
+  margin: 4px 0 0;
+  line-height: 1.25;
+}
+.scanView h1 span {
+  color: var(--accent);
+  font-weight: 550;
+}
+.scanView canvas {
+  position: absolute;
+  top: 8%;
+  width: 100%;
+  height: 87%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.scanView canvas:active {
+  cursor: grabbing;
+}
+@media (max-width: 600px) {
+  .scanView canvas {
+    top: 13%;
+    height: 83%;
+  }
+  .scanView .label {
+    top: 24px;
+  }
+}
+@media (max-height: 460px) {
+  .scanView .label {
+    top: 10px;
+    left: 3vw;
+  }
+  .scanView .label div {
+    font-size: 9px;
+  }
+  .scanView h1 {
+    font-size: 18px;
+  }
+  .scanView canvas {
+    top: 12%;
+    height: 86%;
+  }
+}
+
+.scanView .label svg {
+  stroke: currentColor;
+  fill: none;
+  height: 17px;
+}
+.scanView .label {
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+.scanView .fallback {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  width: min(65%, 440px);
+  height: auto;
+  opacity: 0.8;
+}
+.scanView .beam {
+  animation: sweep 2.8s alternate ease-in-out infinite;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100px);
+  }
+  to {
+    transform: translateX(100px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanView .beam {
+    animation: none;
+  }
+}
+.app:has(.scanView) header {
+  font-family: "Manrope Variable", sans-serif;
+  border-bottom: 1px solid #7793bf26;
+  padding-inline: 3.5vw;
+}
+.app:has(.scanView) .brand {
+  font-weight: 800;
+  font-size: clamp(16px, 1.35vw, 21px);
+}
