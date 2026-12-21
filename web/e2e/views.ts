@@ -30,7 +30,14 @@ test("inspect the repeated model and locate a failed layer", async ({
   await expect(page.locator("aside")).toContainText("blocks.1.ff.2");
   await page.getByLabel("Model", { exact: true }).selectOption("bug_shape");
   await expect(page.locator(".failed")).toHaveAttribute("data-path", "1");
-  await expect(page.getByRole("alert")).toContainText("expected 30");
+  await expect(page.locator(".dxBar")).toContainText("expected 30");
+  const inspector = page.getByRole("dialog", { name: "Error inspector" });
+  await expect(inspector).toBeHidden();
+  await page.getByRole("button", { name: "See details" }).click();
+  await expect(inspector).toContainText("Input dimension mismatch");
+  await expect(inspector).toContainText("Execution trace");
+  await page.keyboard.press("Escape");
+  await expect(inspector).toBeHidden();
   await page.screenshot({ path: "e2e/screenshots/shape-error.png" });
 });
 test("large model stays windowed", async ({ page }) => {

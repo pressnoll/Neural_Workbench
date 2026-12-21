@@ -1,0 +1,195 @@
+.dxBar,
+.dxTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  background: var(--chrome);
+  border-top: 1px solid var(--tint);
+}
+.dxBar {
+  order: 5;
+  font-size: 13px;
+}
+.dxBar > div {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dxBar strong,
+.dxBar > svg,
+.dx h2 {
+  color: var(--red);
+}
+.dxBar strong {
+  margin-right: 8px;
+}
+.dxBar .dxAction {
+  background: #2459be;
+  color: white;
+  padding: 9px 13px;
+}
+.dxBar svg,
+.dx svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.dx {
+  padding: 0;
+  background: var(--chrome);
+  color: var(--ink);
+  border: 1px solid var(--tint);
+  border-radius: 16px;
+  width: min(1050px, 95vw);
+  max-height: 92dvh;
+  overflow: auto;
+  line-height: 1.5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.dx::backdrop {
+  background: #091b3580;
+}
+.dxTop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--tint);
+  flex-wrap: wrap;
+}
+.dxTop button {
+  margin-left: auto;
+  background: var(--tint);
+}
+.dxGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+}
+.dxTrace,
+.dxInfo {
+  padding: 25px;
+  max-height: 75dvh;
+  overflow: auto;
+}
+.dxTrace {
+  background: var(--soft);
+}
+.dxTrace button {
+  display: flex;
+  text-align: left;
+  width: 100%;
+  justify-content: start;
+  white-space: normal;
+  gap: 12px;
+  padding: 12px;
+  font-weight: 600;
+}
+.dxTrace span {
+  min-width: 0;
+}
+.dxTrace small {
+  display: block;
+  font-weight: 400;
+}
+.dxTrace button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--ink);
+}
+.dxTrace svg {
+  color: var(--muted);
+}
+.dxTrace .lucide-circle-check,
+.dxTrace .lucide-circle-check-big {
+  color: #169b86;
+}
+.dxTrace .lucide-triangle-alert {
+  color: var(--red);
+}
+.dx h3,
+.dx h2 {
+  margin: 4px 0 12px;
+}
+.dx h3 {
+  font-size: 15px;
+}
+.dx small,
+.dxBar small {
+  color: var(--muted);
+}
+.dx a {
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
+  white-space: normal;
+}
+.dx dl,
+.dxStep {
+  border: 1px solid var(--tint);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.dx dl > div {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  padding: 11px 15px;
+  gap: 10px;
+}
+.dx dl > div + div {
+  border-top: 1px solid var(--tint);
+}
+.dx dd {
+  margin: 0;
+  color: var(--red);
+  font: 600 14px monospace;
+}
+.dxStep {
+  padding: 16px;
+  background: var(--soft);
+}
+.dx summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 12px 0;
+}
+.dx pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .dxGrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .dxTrace {
+    max-height: 23dvh;
+  }
+  .dxTrace,
+  .dxInfo {
+    padding: 14px;
+  }
+  .dxInfo {
+    max-height: none;
+  }
+  .dxBar {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .dxBar > div {
+    flex-basis: 88%;
+  }
+  .dxBar small {
+    flex: 1;
+  }
+  .dxBar button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .dxTop {
+    gap: 4px;
+    padding: 8px;
+  }
+}

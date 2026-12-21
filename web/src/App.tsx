@@ -1,3 +1,4 @@
+import { Diagnostics } from "./Diagnostics";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   Layers3,
@@ -55,6 +56,7 @@ export function App() {
     if (!live) void load("grain_net");
   }, []);
   const { snapshot, offline } = useLive();
+  const [locate, setLocate] = useState(0);
   const [partial, setPartial] = useState(false);
   const failed = !!snapshot?.result?.error;
   const retained = !!(failed && snapshot?.last_good);
@@ -152,38 +154,27 @@ export function App() {
           </button>
         </div>
       )}
-      {retained && snapshot?.result?.error && (
-        <div className="liveFailure" role="alert">
-          <TriangleAlert />
-          <div>
-            <b>
-              {showPartial ? "Partial result" : "Last successful model"} ·{" "}
-              {snapshot.result.error.module_path != null &&
-                "Module " +
-                  (snapshot.result.error.module_path || "root") +
-                  " · "}
-              {snapshot.result.error.type}
-            </b>{" "}
-            {snapshot.result.error.message}
-            <small>
-              {snapshot.result.error.file}
-              {snapshot.result.error.line
-                ? ":" + snapshot.result.error.line
-                : ""}{" "}
-              {snapshot.result.error.hint}
-            </small>
-          </div>
-          {snapshot.result.root && (
-            <button onClick={() => setPartial(!partial)}>
-              {showPartial ? "Last good model" : "Inspect partial result"}
-            </button>
-          )}
-        </div>
-      )}
+      <Diagnostics
+        result={live ? snapshot?.result : saved?.result}
+        editor={snapshot?.editor}
+        revision={snapshot?.revision}
+        retained={retained && !showPartial}
+        toggle={
+          retained && snapshot?.result?.root
+            ? () => setPartial(!partial)
+            : undefined
+        }
+        locate={
+          model?.result.error?.module_path != null && model.result.root
+            ? () => setLocate((v) => v + 1)
+            : undefined
+        }
+      />
       {model ? (
         <Workspace
           key={model.ticket}
           model={model}
+          locate={locate}
           snapshot={snapshot}
           stale={retained && !showPartial}
         />
@@ -202,10 +193,12 @@ function Workspace({
   model,
   snapshot,
   stale,
+  locate,
 }: {
   model: Inspection;
   snapshot?: Snapshot;
   stale: boolean;
+  locate: number;
 }) {
   const { name, result } = model;
   const [s, dispatch] = useReducer(reduce, result, start);
@@ -218,8 +211,16 @@ function Workspace({
   const nodes = useMemo(() => (result.root ? all(result.root) : []), [result]);
   const rows = useMemo(() => visible(s), [s.open, s.result]);
   const hits = rows.filter((r) => match(r.node, s.query));
-  const root = result.root,
-    err = result.error;
+  const root = result.root;
+  const previousLocate = useRef(locate);
+  useEffect(() => {
+    if (locate !== previousLocate.current) {
+      previousLocate.current = locate;
+      dispatch({ type: "failure" });
+      setPanel(true);
+      requestJump((v) => v + 1);
+    }
+  }, [locate]);
   const selected = nodes.find((n) => n.id === s.selected) ?? root;
   const focus = s.query
     ? (hits[cursor % hits.length]?.node.id ?? "")
@@ -277,35 +278,6 @@ function Workspace({
               <TriangleAlert />
               View {result.warnings.length} inspection warning(s)
             </button>
-          )}
-          {err && !snapshot?.last_good && (
-            <div className="failure" role="alert">
-              <TriangleAlert />
-              <div>
-                <b>
-                  {err.module_path != null
-                    ? "Module " + (err.module_path || "root") + " · "
-                    : ""}
-                  {err.type}
-                </b>{" "}
-                {err.message}
-                <small>
-                  {err.file}
-                  {err.line ? ":" + err.line : ""} {err.hint}
-                </small>
-              </div>
-              {err.module_path != null && (
-                <button
-                  onClick={() => {
-                    dispatch({ type: "failure" });
-                    setPanel(true);
-                    requestJump((v) => v + 1);
-                  }}
-                >
-                  Locate
-                </button>
-              )}
-            </div>
           )}
           {root && (
             <>

@@ -113,7 +113,7 @@ for (const name of ["mlp", "mini_gpt"]) {
           file,
           original.replace("Linear(16, 4)", "Linear(30, 4)"),
         );
-        await expect(page.locator(".liveFailure")).toContainText(
+        await expect(page.locator(".dxBar")).toContainText(
           "expected 30",
           { timeout: 60000 },
         );
@@ -125,14 +125,14 @@ for (const name of ["mlp", "mini_gpt"]) {
         await expectCount(base + rounds * 17);
       }
       await writeFile(file, "def build(\n");
-      await expect(page.locator(".liveFailure")).toContainText("SyntaxError", {
+      await expect(page.locator(".dxBar")).toContainText("SyntaxError", {
         timeout: 60000,
       });
       await expect(page.locator("#workspace")).toHaveClass(/stale/);
       await expectCount(base + rounds * (name === "mlp" ? 17 : 32));
       await writeFile(file, original);
       await expectCount(base);
-      await expect(page.locator(".liveFailure")).toHaveCount(0);
+      await expect(page.locator(".dxBar")).toHaveCount(0);
     } finally {
       if (child.exitCode === null && child.signalCode === null) {
         const done = once(child, "exit");
