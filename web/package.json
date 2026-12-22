@@ -6,7 +6,7 @@
   "scripts": {
     "test": "vitest",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --outDir ../src/neuratrace/web_dist --emptyOutDir",
+    "build": "tsc --noEmit && vite build --outDir ../src/neuratrace/web_dist --emptyOutDir && node standalone.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

@@ -10,6 +10,11 @@ from examples.grain_net import build
 from neuratrace.schema import Result
 
 
+@pytest.fixture(autouse=True)
+def without_browser(monkeypatch):
+    monkeypatch.setenv("NEURATRACE_OPEN_BROWSER", "0")
+
+
 def test_structure():
     model = build()
     result = nt.inspect(model)

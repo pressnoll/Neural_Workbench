@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Result } from "./generated/result";
-export const live =
+const embedded = typeof document === "undefined" ? null : document.getElementById("nt-report");
+export const localReport = !!embedded;
+export const live = localReport ||
   typeof document !== "undefined" &&
   !!document.querySelector('meta[name="neuratrace-live"]');
 export interface Snapshot {
@@ -17,6 +19,17 @@ export function useLive() {
   const [offline, disconnected] = useState(false);
   useEffect(() => {
     if (!live) return;
+    if (embedded) {
+      const report: Snapshot = JSON.parse(embedded.textContent!);
+      document.title = report.name + " · NeuraTrace";
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        set(report);
+        return;
+      }
+      set({ ...report, status: "running", result: null });
+      const ready = window.setTimeout(() => set(report), 750);
+      return () => window.clearTimeout(ready);
+    }
     let socket: WebSocket,
       timer: number,
       stopped = false;

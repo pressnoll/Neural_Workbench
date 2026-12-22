@@ -1,8 +1,22 @@
-# NeuraTrace · Stage 5A
+# NeuraTrace · Stage 5B
 
 Use `import neuratrace as nt` and `report = nt.inspect(model)` to inspect an existing PyTorch module. See the [Python SDK guide](docs/sdk.md) for example inputs and state preservation.
 
 Inspect a trusted PyTorch model as you edit it. Run the local server for live updates or open saved inspection JSON in the standalone viewer.
+
+## Open a local snapshot
+
+Install the built wheel in your PyTorch environment. From source, first run the dependency and viewer build commands below. Then run this in a local Python script or notebook.
+
+```python
+import torch
+import neuratrace as nt
+
+model = torch.nn.Sequential(torch.nn.Linear(3, 7), torch.nn.ReLU())
+report = nt.inspect(model, torch.zeros(2, 3))
+```
+
+The default browser opens a self-contained snapshot. The local file link is also printed and available as `report.viewer_url`. Use `browser=False` to skip file creation and launch. Snapshots persist in the system temporary directory and may include sensitive model metadata. Delete them when finished. Use the live command below for automatic updates on file edits.
 
 ## Start a live session
 

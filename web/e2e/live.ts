@@ -143,3 +143,42 @@ for (const name of ["mlp", "mini_gpt"]) {
     }
   });
 }
+
+test("SDK snapshot survives Python exit and works offline", async ({ page }) => {
+  test.skip(!existsSync(python), "Requires installed package");
+  test.setTimeout(90000);
+  const dir = await mkdtemp(join(tmpdir(), "nt snapshot "));
+  try {
+    const script = `
+import tempfile, sys, torch
+import neuratrace as nt
+from unittest.mock import patch
+tempfile.tempdir = sys.argv[1]
+model = torch.nn.Sequential(torch.nn.Linear(3, 7), torch.nn.ReLU())
+with patch("webbrowser.open_new_tab", return_value=False):
+    for width in (3, 2):
+        print(nt.inspect(model, torch.zeros(2, width), browser=True).viewer_url)
+`;
+    const child = spawn(python, ["-c", script, dir], {stdio:["ignore","pipe","inherit"]});
+    let output = "";
+    child.stdout.on("data", chunk => { output += chunk.toString(); });
+    expect((await once(child, "close"))[0]).toBe(0);
+    const [ok, error] = output.trim().split(/\r?\n/);
+    const requests: string[] = [];
+    page.on("request", req => { if (/^https?:/.test(req.url())) requests.push(req.url()); });
+    await page.context().setOffline(true);
+    await page.goto(ok);
+    await expect(page.locator(".liveStatus")).toHaveText("Snapshot");
+    await expect(page.locator('[data-path="0"]')).toBeVisible();
+    await page.locator('[data-path="0"]').click();
+    await page.getByLabel("Switch theme").click();
+    await expect(page.locator(".app.dark")).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(error);
+    await expect(page.locator(".liveStatus")).toHaveText("Error");
+    await expect(page.locator('[data-path="0"]')).toBeVisible();
+    expect(requests).toEqual([]);
+  } finally {
+    await rm(dir, {recursive:true, force:true});
+  }
+});

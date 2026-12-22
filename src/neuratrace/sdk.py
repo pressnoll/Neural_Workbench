@@ -1,5 +1,6 @@
 """In-process inspection for trusted PyTorch modules."""
 
+import os
 import random
 from collections.abc import Mapping
 from copy import deepcopy
@@ -17,13 +18,36 @@ def inspect(
     *,
     kwargs: Mapping[str, Any] | None = None,
     warn_broadcast: bool = False,
+    browser: bool | None = None,
 ) -> Result:
     """Read structure, optionally tracing a copied model on example inputs.
 
     A tuple supplies positional arguments and a mapping supplies named ones.
     Wrap a single dictionary or tuple argument in a one-element tuple.
     Pass inputs=() to run a zero-argument forward.
+    Set browser=False to skip both snapshot creation and browser launch.
     """
+    result = _inspect(model, inputs, kwargs, warn_broadcast)
+    if browser is None:
+        browser = os.environ.get("NEURATRACE_OPEN_BROWSER", "").lower() not in {
+            "0",
+            "off",
+            "false",
+            "no",
+        }
+    if browser:
+        from .browser import show
+
+        show(result, type(model).__name__)
+    return result
+
+
+def _inspect(
+    model: "nn.Module",
+    inputs: Any,
+    kwargs: Mapping[str, Any] | None,
+    warn_broadcast: bool,
+) -> Result:
     import numpy as np
     import torch
 

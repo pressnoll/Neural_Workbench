@@ -45,9 +45,11 @@ function Fallback() {
   );
 }
 export function FirstInspection({
+  opening = false,
   name,
   dark,
 }: {
+  opening?: boolean;
   name: string;
   dark: boolean;
 }) {
@@ -107,7 +109,7 @@ export function FirstInspection({
       <div className="label" role="status">
         <div>
           <ScanLine />
-          Inspecting
+          {opening ? "Opening" : "Inspecting"}
         </div>
         <h1>
           {split > 0 ? (

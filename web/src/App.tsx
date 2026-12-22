@@ -23,7 +23,7 @@ import { Outline } from "./components/Outline";
 import { Inspector } from "./components/Inspector";
 import { count } from "./components/Card";
 import "./style.css";
-import { live, useLive, type Snapshot } from "./live";
+import { live, localReport, useLive, type Snapshot } from "./live";
 
 type Inspection = { ticket: number; name: string; id: string; result: Result };
 export function App() {
@@ -90,7 +90,7 @@ export function App() {
               {offline
                 ? "Reconnecting…"
                 : snapshot?.status === "ok"
-                  ? "Live"
+                  ? (localReport ? "Snapshot" : "Live")
                   : snapshot?.status === "running"
                     ? "Inspecting…"
                     : snapshot?.status === "timeout"
@@ -175,7 +175,7 @@ export function App() {
         }
       />
       {first ? (
-        <FirstInspection name={snapshot.name} dark={dark} />
+        <FirstInspection opening={localReport} name={snapshot.name} dark={dark} />
       ) : model ? (
         <Workspace
           key={model.ticket}
