@@ -7,14 +7,16 @@ import tempfile
 import webbrowser
 from pathlib import Path
 
+from . import notebook
 from .schema import Result
 
 TEMPLATE = Path(__file__).parent / "web_dist" / "snapshot.html"
 
 
-def show(result: Result, name: str) -> None:
+def show(result: Result, name: str, delivery: notebook.Delivery = "auto") -> None:
     """Save a private snapshot and keep the result usable if delivery fails."""
     try:
+        target = notebook.detect() if delivery == "auto" else delivery
         template = TEMPLATE.read_text(encoding="utf-8")
         if template.count("__NT_REPORT__") != 1:
             raise ValueError("Invalid viewer template")
@@ -29,8 +31,18 @@ def show(result: Result, name: str) -> None:
             },
             ensure_ascii=True,
         ).replace("<", r"\u003c")
+    except (OSError, ValueError) as exc:
+        print(
+            f"NeuraTrace viewer unavailable ({exc}). For a source checkout, "
+            "run pnpm -C web install and pnpm -C web build.",
+            file=sys.stderr,
+        )
+        return
+
+    try:
         html = template.replace("__NT_REPORT__", payload)
         with tempfile.NamedTemporaryFile(
+            dir=notebook.directory(target),
             mode="w",
             encoding="utf-8",
             prefix="neuratrace-",
@@ -44,12 +56,17 @@ def show(result: Result, name: str) -> None:
                 output.close()
                 Path(output.name).unlink(missing_ok=True)
                 raise
-        url = Path(output.name).resolve().as_uri()
+        path = Path(output.name).resolve()
+        result._viewer_path = str(path)
+        if target != "local":
+            notebook.deliver(result, target, path)
+            return
+        url = path.as_uri()
         result._viewer_url = url
     except (OSError, ValueError) as exc:
         print(
-            f"NeuraTrace viewer unavailable ({exc}). For a source checkout, "
-            "run pnpm -C web install and pnpm -C web build.",
+            f"NeuraTrace could not save the snapshot ({exc}). "
+            "Use a writable working directory or browser=False.",
             file=sys.stderr,
         )
         return

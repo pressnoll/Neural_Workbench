@@ -1,12 +1,16 @@
-# NeuraTrace · Stage 5B
+# NeuraTrace · Stage 5C
 
 Use `import neuratrace as nt` and `report = nt.inspect(model)` to inspect an existing PyTorch module. See the [Python SDK guide](docs/sdk.md) for example inputs and state preservation.
 
 Inspect a trusted PyTorch model as you edit it. Run the local server for live updates or open saved inspection JSON in the standalone viewer.
 
+## Open a notebook inspection
+
+Use the [example notebook](examples/notebook_inspection.ipynb) with the installed wheel. Colab requests an HTML download, Kaggle writes an output file, and Jupyter supplies a file link. An authenticated Jupyter Server Proxy can also serve a full tab for five minutes. See [notebook configuration](docs/sdk.md#notebook-delivery) before handling sensitive reports.
+
 ## Open a local snapshot
 
-Install the built wheel in your PyTorch environment. From source, first run the dependency and viewer build commands below. Then run this in a local Python script or notebook.
+Install the built wheel in your PyTorch environment. From source, first run the dependency and viewer build commands below. Then run this in a local Python script. For a notebook running on your desktop, set `delivery="local"` to open its default browser.
 
 ```python
 import torch

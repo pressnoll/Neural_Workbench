@@ -6,3 +6,6 @@ dist/
 test-results/
 playwright-report/
 src/neuratrace/web_dist/
+
+# Generated notebook reports can contain private inspection metadata.
+neuratrace-????????.html

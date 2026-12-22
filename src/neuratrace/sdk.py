@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
+from .notebook import Delivery
 from .schema import LoaderError, Result
 
 if TYPE_CHECKING:
@@ -19,14 +20,18 @@ def inspect(
     kwargs: Mapping[str, Any] | None = None,
     warn_broadcast: bool = False,
     browser: bool | None = None,
+    delivery: Delivery = "auto",
 ) -> Result:
     """Read structure, optionally tracing a copied model on example inputs.
 
     A tuple supplies positional arguments and a mapping supplies named ones.
     Wrap a single dictionary or tuple argument in a one-element tuple.
     Pass inputs=() to run a zero-argument forward.
+    Delivery defaults to auto. Use local, jupyter, colab or kaggle to override.
     Set browser=False to skip both snapshot creation and browser launch.
     """
+    if delivery not in ("auto", "local", "jupyter", "kaggle", "colab"):
+        raise ValueError("Unknown NeuraTrace delivery mode")
     result = _inspect(model, inputs, kwargs, warn_broadcast)
     if browser is None:
         browser = os.environ.get("NEURATRACE_OPEN_BROWSER", "").lower() not in {
@@ -38,7 +43,7 @@ def inspect(
     if browser:
         from .browser import show
 
-        show(result, type(model).__name__)
+        show(result, type(model).__name__, delivery)
     return result
 
 

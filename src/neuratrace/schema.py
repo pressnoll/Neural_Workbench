@@ -68,9 +68,22 @@ class Result(BaseModel):
     warnings: list[dict[str, str | int]] = []
     error: LoaderError | None = None
 
+    _viewer_path: str | None = PrivateAttr(default=None)
+
+    @property
+    def viewer_path(self) -> str | None:
+        """Snapshot filename on the machine running Python."""
+        return self._viewer_path
+
+    def _repr_pretty_(self, printer, cycle):
+        if self.viewer_path:
+            printer.text(f"NeuraTrace · {self.status}")
+        else:
+            printer.text(repr(self))
+
     _viewer_url: str | None = PrivateAttr(default=None)
 
     @property
     def viewer_url(self) -> str | None:
-        """Local file URL, excluded from inspection JSON."""
+        """Local file URL or notebook proxy path, excluded from inspection JSON."""
         return self._viewer_url

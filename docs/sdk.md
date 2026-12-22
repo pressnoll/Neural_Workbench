@@ -1,4 +1,4 @@
-# Stage 5B · Inspect a PyTorch model in memory
+# Stage 5C · Inspect a PyTorch model in memory
 
 From the repository root after uv sync --locked, pnpm -C web install --frozen-lockfile and pnpm -C web build, run this example with uv run python.
 
@@ -26,7 +26,7 @@ The SDK attempts a new default-browser tab and writes the local file URL to stan
 
 Use `browser=False` for batch jobs and sensitive models. To disable delivery by default set `NEURATRACE_OPEN_BROWSER=0`. Explicit `browser=True` overrides it. The link is available as `report.viewer_url` and omitted from JSON. It is None when no file is created.
 
-The file contains the viewer and report metadata, including shapes, names and diagnostic messages. The SDK does not serialize tensor contents or weights directly. Custom representations and exceptions may contain confidential information. Review before sharing and delete the temporary files when finished. Browser launch depends on the local OS and its configured handler. Remote notebook delivery is outside Stage 5B.
+The file contains the viewer and report metadata, including shapes, names and diagnostic messages. The SDK does not serialize tensor contents or weights directly. Custom representations and exceptions may contain confidential information. Review before sharing and delete the temporary files when finished. Browser launch depends on the local OS and its configured handler.
 
 Forward inspection runs real computation in evaluation mode without gradients. Supply compatible devices and dtypes. It deep-copies model and inputs together, so allow memory for the copy and activations. If copying fails, use structural inspection. Non-leaf inputs may require detaching. Hooks and custom model methods can have external effects. Use trusted models only. Inspect between training steps, with no concurrent RNG use. The SDK restores Python, legacy NumPy, CPU PyTorch and already initialized CUDA RNG states around the copied pass. External generators, other accelerators and custom copy behavior are outside this guarantee.
 
@@ -41,3 +41,37 @@ Use the same name for the distribution, import, console command and worker modul
 - Set `NEURATRACE_NETWORK=1` for opt-in Hub tests or `NEURATRACE_BENCH=1` for live benchmarks.
 
 Existing inspection JSON uses schema 0.2 and needs no conversion.
+
+## Notebook delivery
+
+Use the same call in a running notebook. The model stays in the kernel. The SDK sends the viewer only the completed inspection metadata. Rerun the cell to refresh it.
+
+```python
+report = nt.inspect(model, inputs=batch)
+print(report.viewer_path)
+```
+
+| Environment | Delivery | Recovery |
+| --- | --- | --- |
+| Google Colab | Requests a download through google.colab.files | Download the saved HTML from Files if the prompt is blocked. |
+| Kaggle | Writes to /kaggle/working when available | Find the printed filename in the output file browser. Download before leaving the session. |
+| Jupyter | Offers a file link in the working directory | Use the file browser if the frontend previews or sanitizes HTML. Download and open in a browser. |
+| Configured Jupyter Server Proxy | Adds a temporary Open NeuraTrace link | The saved HTML remains available independently. |
+
+The default `delivery="auto"` uses kernel and platform signals. Override with `delivery="colab"`, `"kaggle"`, `"jupyter"` or `"local"`. Local means the computer running Python. A remote kernel cannot launch your desktop browser directly. Notebook and file-browser permissions vary. Use a writable directory visible to your frontend. A read-only directory produces a warning and retains the structured result. Set `browser=False` to suppress files, downloads and links.
+
+**Privacy.** The notebook directory may be shared, synchronized or published. Inspect reports before sharing. Delete unneeded files and clear cell outputs before publishing a notebook. Kaggle may include files in saved outputs. The five-minute expiry applies only to the proxy, never to saved files or already loaded pages.
+
+### Optional Jupyter proxy
+
+Use an authenticated Jupyter server with [Jupyter Server Proxy](https://jupyter-server-proxy.readthedocs.io/en/latest/arbitrary-ports-hosts.html) enabled, HTTPS for remote access and a kernel sharing the server's loopback network. Set the trusted base path in the kernel only after verifying those conditions.
+
+```python
+import os
+os.environ["NEURATRACE_JUPYTER_BASE"] = "/"  # or a path such as "/user/alex/"
+report = nt.inspect(model, delivery="jupyter")
+```
+
+Use the server prefix before lab or tree. Include both slashes and omit hostnames, query strings, and tokens. The SDK validates the path syntax. It cannot verify your frontend's authentication configuration. Remove the variable to return to file-only mode. An unavailable or blocked proxy may yield a broken link. Use the file in that case.
+
+Each session serves one read-only snapshot at a random path on 127.0.0.1 for up to five minutes while the kernel runs. The notebook server supplies authentication. Anyone with the URL and network access to the loopback listener may read the snapshot. Do not enable on untrusted shared hosts. The viewer URL is a relative proxy path or None in notebooks. Both viewer_path and viewer_url are excluded from serialized report JSON.
