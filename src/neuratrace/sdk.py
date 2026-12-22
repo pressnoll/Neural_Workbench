@@ -30,9 +30,40 @@ def inspect(
     Delivery defaults to auto. Use local, jupyter, colab or kaggle to override.
     Set browser=False to skip both snapshot creation and browser launch.
     """
+    return _run(model, inputs, kwargs, warn_broadcast, browser, delivery, None)
+
+
+def validate(
+    model: "nn.Module",
+    inputs: Any,
+    targets: Any,
+    loss_fn: Any,
+    optimizer: Any = None,
+    *,
+    dry_run: bool = False,
+    kwargs: Mapping[str, Any] | None = None,
+    browser: bool | None = None,
+    delivery: Delivery = "auto",
+) -> Result:
+    """Check one training batch on a copy. dry_run=True also steps a copied optimizer."""
+    if inputs is None and kwargs is None:
+        raise ValueError("Supply example inputs or () for a zero-argument forward")
+    if not callable(loss_fn):
+        raise TypeError("loss_fn must accept model output and targets")
+    if dry_run and optimizer is None:
+        raise ValueError("dry_run=True requires an optimizer")
+    plan = (targets, loss_fn, optimizer, dry_run)
+    return _run(model, inputs, kwargs, False, browser, delivery, plan)
+
+
+def _run(model, inputs, kwargs, warn_broadcast, browser, delivery, plan) -> Result:
     if delivery not in ("auto", "local", "jupyter", "kaggle", "colab"):
         raise ValueError("Unknown NeuraTrace delivery mode")
-    result = _inspect(model, inputs, kwargs, warn_broadcast)
+    result = _inspect(model, inputs, kwargs, warn_broadcast, plan)
+    if plan is not None:
+        from .validation import finish
+
+        finish(result)
     if browser is None:
         browser = os.environ.get("NEURATRACE_OPEN_BROWSER", "").lower() not in {
             "0",
@@ -52,6 +83,7 @@ def _inspect(
     inputs: Any,
     kwargs: Mapping[str, Any] | None,
     warn_broadcast: bool,
+    plan: tuple | None,
 ) -> Result:
     import numpy as np
     import torch
@@ -86,12 +118,31 @@ def _inspect(
         try:
             devices: list[int] | None = None if torch.cuda.is_initialized() else []
             with torch.random.fork_rng(devices=devices):
-                replica, args, named = deepcopy((model, args, named))
+                replica, args, named, copied = deepcopy((model, args, named, plan))
                 original_ids = {id(x) for x in model.modules()}
                 if any(id(m) in original_ids for m in replica.modules()):
                     raise ValueError("Copy shares modules with the original model")
                 hint = "Check the forward arguments, devices and tensor shapes."
-                trace(replica, result, named, warn_broadcast, args=args)
+                if copied is None:
+                    trace(replica, result, named, warn_broadcast, args=args)
+                else:
+                    from .validation import check_batch
+
+                    assert plan is not None
+
+                    hint = "Use copyable training objects and a representative batch."
+                    original_ids.update(
+                        id(p) for p in (*model.parameters(), *model.buffers())
+                    )
+                    if any(
+                        id(p) in original_ids
+                        for p in (*replica.parameters(), *replica.buffers())
+                    ):
+                        raise ValueError("Copy shares model tensors")
+                    if copied[2] is not None and copied[2] is plan[2]:
+                        raise ValueError("Copy shares the original optimizer")
+                    with torch.enable_grad():
+                        check_batch(replica, result, args, named, *copied)
         finally:
             random.setstate(py_state)
             np.random.set_state(np_state)

@@ -63,6 +63,7 @@ def trace(
     locations: dict[int, Location] | None = None,
     *,
     args: tuple = (),
+    training_output: list | None = None,
 ) -> float:
     assert result.root
     nodes = {n.id: n for n in flatten(result.root)}
@@ -95,19 +96,24 @@ def trace(
         if call is node.calls[0]:
             node.out_shapes = call.out_shapes
 
-    model.eval()
+    if training_output is None:
+        model.eval()
+    else:
+        model.train()
     with ExitStack() as cleanup:
         for m in model.modules():
             cleanup.callback(
                 m.register_forward_pre_hook(before, with_kwargs=True).remove
             )
             cleanup.callback(m.register_forward_hook(after, with_kwargs=True).remove)
-        cleanup.enter_context(torch.no_grad())
+        cleanup.enter_context(torch.set_grad_enabled(training_output is not None))
         if watch:
             cleanup.enter_context(CandidateFilter(result, filename))
         start = perf_counter()
         try:
-            model(*args, **inputs)
+            output = model(*args, **inputs)
+            if training_output is not None:
+                training_output.append(output)
         except Exception as exc:  # noqa: BLE001 - preserve partial results from user code
             layer, node = (
                 (stack[-1][0], stack[-1][1]) if stack else (model, result.root)

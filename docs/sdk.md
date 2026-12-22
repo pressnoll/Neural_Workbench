@@ -1,4 +1,4 @@
-# Stage 5C · Inspect a PyTorch model in memory
+# Stage 5D · Inspect a PyTorch model in memory
 
 From the repository root after uv sync --locked, pnpm -C web install --frozen-lockfile and pnpm -C web build, run this example with uv run python.
 
@@ -75,3 +75,39 @@ report = nt.inspect(model, delivery="jupyter")
 Use the server prefix before lab or tree. Include both slashes and omit hostnames, query strings, and tokens. The SDK validates the path syntax. It cannot verify your frontend's authentication configuration. Remove the variable to return to file-only mode. An unavailable or blocked proxy may yield a broken link. Use the file in that case.
 
 Each session serves one read-only snapshot at a random path on 127.0.0.1 for up to five minutes while the kernel runs. The notebook server supplies authentication. Anyone with the URL and network access to the loopback listener may read the snapshot. Do not enable on untrusted shared hosts. The viewer URL is a relative proxy path or None in notebooks. Both viewer_path and viewer_url are excluded from serialized report JSON.
+
+## Validate a training batch
+
+Use `nt.validate(model, inputs, targets, loss_fn, optimizer=None, *, dry_run=False, kwargs=None, browser=None, delivery="auto")` with a trusted PyTorch module and a representative batch. The reporting and delivery options match `inspect`. This API executes real forward and backward computation even when dry_run is false. Use `nt.inspect` for structure or evaluation only.
+
+```python
+import torch
+import neuratrace as nt
+
+model = torch.nn.Linear(3, 2)
+batch = torch.tensor([[1., 0., 2.], [0., 1., 1.]])
+labels = torch.tensor([0, 1])
+opt = torch.optim.Adam(model.parameters(), lr=0.001)
+report = nt.validate(model, batch, labels, torch.nn.CrossEntropyLoss(),
+                     optimizer=opt, dry_run=True, browser=False)
+for check in report.checks:
+    print(check.stage, check.status, check.module_path, check.message)
+```
+
+| Check | How to interpret it |
+| --- | --- |
+| Forward | Runs the copied model in training mode. Uses the existing layer trace for call order, tensor shapes and partial failures. Checks a single tensor output for NaN or infinity. |
+| Loss | Calls loss_fn(output, targets). Requires a finite, real, zero-dimensional tensor. Checks common regression shape mismatches and class index bounds for cross-entropy and NLL. For multiple outputs use a callable to select and combine outputs. |
+| Gradients | Backpropagates to trainable model parameters. Non-finite gradients, a detached loss or no reachable parameters fail. Missing or zero gradients on individual tensors are warnings. Conditional branches and inactive units can legitimately produce these. |
+| Optimizer | Checks trainable parameter coverage, duplicates, foreign parameters and group learning rates. A zero rate is a warning. Omission is an error under the single-optimizer assumption. Freeze intentionally excluded layers or review the result if using multiple optimizers. |
+| Step | Only with dry_run=True and an optimizer. Tries a single copied step if no earlier errors occurred, then checks trainable weights for finiteness. A pass does not establish that weights changed, that loss improved or that optimizer state is healthy. |
+
+Checks have status pass, warning, error or skipped. A warning alone leaves report.status equal to ok. Inspect report.checks to distinguish warnings from clean results. The first error appears in report.error. Missing prerequisites and unrequested steps are marked skipped. The viewer accepts older schema 0.2 snapshots without checks.
+
+### Scope and isolation
+
+The model, inputs, targets, loss and optimizer are deep-copied together to retain normal parameter bindings. Copies, gradients, activations and optimizer state require extra memory. Use a small batch with sufficient examples for training-mode layers. Run between training steps, outside inference mode. Standard PyTorch modules and optimizers are the intended scope. Use matching devices and dtypes.
+
+Use trusted, copyable objects. Functions can close over original tensors. Hooks, custom copy implementations, external state, device faults and side effects are outside the isolation guarantee. Closure-based optimizers, distributed wrappers, mixed-precision schedules and multiple optimizer loops are not reproduced. This is a one-batch diagnostic. It cannot predict training stability, accuracy, memory use on larger batches or generalization.
+
+Reports include a rounded scalar loss and may include parameter names and exception details. Set browser=False to avoid snapshot files. Clear shared notebook output before publication.

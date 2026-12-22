@@ -37,6 +37,56 @@
       "type": "object",
       "additionalProperties": false
     },
+    "Check": {
+      "properties": {
+        "stage": {
+          "enum": [
+            "Forward",
+            "Loss",
+            "Gradients",
+            "Optimizer",
+            "Step"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "warning",
+            "error",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "module_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Module Path"
+        }
+      },
+      "required": [
+        "stage",
+        "status",
+        "message",
+        "module_path"
+      ],
+      "title": "Check",
+      "type": "object",
+      "additionalProperties": false
+    },
     "LoaderError": {
       "properties": {
         "module_path": {
@@ -328,6 +378,14 @@
     }
   },
   "properties": {
+    "checks": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
     "schema_version": {
       "default": "0.2",
       "title": "Schema Version",

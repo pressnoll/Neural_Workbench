@@ -26,7 +26,11 @@ export function Card({
   const pct = parent.param_count
     ? (100 * n.param_count) / parent.param_count
     : 0;
-  const failed = state.result.error?.module_path === n.id;
+  const findings = state.result.checks?.filter((c) => c.module_path === n.id);
+  const failed =
+    state.result.error?.module_path === n.id ||
+    findings?.some((c) => c.status === "error");
+  const warning = findings?.some((c) => c.status === "warning");
   const label = n.id.split(".").pop();
   const Chevron = expanded ? ChevronDown : ChevronRight;
   const Icon = branch ? Layers3 : Box;
@@ -41,7 +45,7 @@ export function Card({
       aria-label={n.id + " " + n.class}
       className={[
         "card",
-        failed ? "failed" : "",
+        failed ? "failed" : warning ? "pfWarning" : "",
         match(n, state.query) ? "match" : "",
       ].join(" ")}
       style={{ paddingLeft: Math.min(depth, 5) * 14 + 8 }}

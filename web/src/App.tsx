@@ -1,4 +1,5 @@
 import { FirstInspection } from "./FirstInspection";
+import { Preflight } from "./Preflight";
 import { Diagnostics } from "./Diagnostics";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
@@ -90,7 +91,9 @@ export function App() {
               {offline
                 ? "Reconnecting…"
                 : snapshot?.status === "ok"
-                  ? (localReport ? "Snapshot" : "Live")
+                  ? localReport
+                    ? "Snapshot"
+                    : "Live"
                   : snapshot?.status === "running"
                     ? "Inspecting…"
                     : snapshot?.status === "timeout"
@@ -158,24 +161,33 @@ export function App() {
           </button>
         </div>
       )}
-      <Diagnostics
-        result={live ? snapshot?.result : saved?.result}
-        editor={snapshot?.editor}
-        revision={snapshot?.revision}
-        retained={retained && !showPartial}
-        toggle={
-          retained && snapshot?.result?.root
-            ? () => setPartial(!partial)
-            : undefined
-        }
-        locate={
-          model?.result.error?.module_path != null && model.result.root
-            ? () => setLocate((v) => v + 1)
-            : undefined
-        }
-      />
+      {(!model?.result.checks?.length ||
+        model.result.checks.some(
+          (c) => c.stage === "Forward" && c.status === "error",
+        )) && (
+        <Diagnostics
+          result={live ? snapshot?.result : saved?.result}
+          editor={snapshot?.editor}
+          revision={snapshot?.revision}
+          retained={retained && !showPartial}
+          toggle={
+            retained && snapshot?.result?.root
+              ? () => setPartial(!partial)
+              : undefined
+          }
+          locate={
+            model?.result.error?.module_path != null && model.result.root
+              ? () => setLocate((v) => v + 1)
+              : undefined
+          }
+        />
+      )}
       {first ? (
-        <FirstInspection opening={localReport} name={snapshot.name} dark={dark} />
+        <FirstInspection
+          opening={localReport}
+          name={snapshot.name}
+          dark={dark}
+        />
       ) : model ? (
         <Workspace
           key={model.ticket}
@@ -248,6 +260,16 @@ function Workspace({
   }
   return (
     <>
+      {!!result.checks?.length && (
+        <Preflight
+          checks={result.checks}
+          locate={(id) => {
+            dispatch({ type: "locate", id });
+            setPanel(true);
+            requestJump((v) => v + 1);
+          }}
+        />
+      )}
       <div
         id="workspace"
         className={(panel && root ? "withPanel" : "") + (stale ? " stale" : "")}

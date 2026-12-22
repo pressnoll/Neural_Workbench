@@ -41,7 +41,14 @@ for (const name of ["mlp", "mini_gpt"]) {
     const url = "http://127.0.0.1:" + port;
     const child = spawn(
       python,
-      ["-m", "neuratrace.cli", "serve", file + ":build", "--port", String(port)],
+      [
+        "-m",
+        "neuratrace.cli",
+        "serve",
+        file + ":build",
+        "--port",
+        String(port),
+      ],
       {
         stdio: ["ignore", "ignore", "inherit"],
         env: { ...process.env, OMP_NUM_THREADS: "1" },
@@ -113,10 +120,9 @@ for (const name of ["mlp", "mini_gpt"]) {
           file,
           original.replace("Linear(16, 4)", "Linear(30, 4)"),
         );
-        await expect(page.locator(".dxBar")).toContainText(
-          "expected 30",
-          { timeout: 60000 },
-        );
+        await expect(page.locator(".dxBar")).toContainText("expected 30", {
+          timeout: 60000,
+        });
         await page
           .getByRole("button", { name: "Inspect partial result" })
           .click();
@@ -144,7 +150,9 @@ for (const name of ["mlp", "mini_gpt"]) {
   });
 }
 
-test("SDK snapshot survives Python exit and works offline", async ({ page }) => {
+test("SDK snapshot survives Python exit and works offline", async ({
+  page,
+}) => {
   test.skip(!existsSync(python), "Requires installed package");
   test.setTimeout(90000);
   const dir = await mkdtemp(join(tmpdir(), "nt snapshot "));
@@ -159,13 +167,19 @@ with patch("webbrowser.open_new_tab", return_value=False):
     for width in (3, 2):
         print(nt.inspect(model, torch.zeros(2, width), browser=True).viewer_url)
 `;
-    const child = spawn(python, ["-c", script, dir], {stdio:["ignore","pipe","inherit"]});
+    const child = spawn(python, ["-c", script, dir], {
+      stdio: ["ignore", "pipe", "inherit"],
+    });
     let output = "";
-    child.stdout.on("data", chunk => { output += chunk.toString(); });
+    child.stdout.on("data", (chunk) => {
+      output += chunk.toString();
+    });
     expect((await once(child, "close"))[0]).toBe(0);
     const [ok, error] = output.trim().split(/\r?\n/);
     const requests: string[] = [];
-    page.on("request", req => { if (/^https?:/.test(req.url())) requests.push(req.url()); });
+    page.on("request", (req) => {
+      if (/^https?:/.test(req.url())) requests.push(req.url());
+    });
     await page.context().setOffline(true);
     await page.goto(ok);
     await expect(page.locator(".liveStatus")).toHaveText("Snapshot");
@@ -179,6 +193,58 @@ with patch("webbrowser.open_new_tab", return_value=False):
     await expect(page.locator('[data-path="0"]')).toBeVisible();
     expect(requests).toEqual([]);
   } finally {
-    await rm(dir, {recursive:true, force:true});
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("training checks expose missing weights and locate the affected layer", async ({
+  page,
+}) => {
+  test.skip(!existsSync(python), "Requires installed package");
+  test.setTimeout(90000);
+  const dir = await mkdtemp(join(tmpdir(), "nt-checks-"));
+  try {
+    const script = `
+import tempfile, sys, torch
+import neuratrace as nt
+from unittest.mock import patch
+tempfile.tempdir = sys.argv[1]
+m = torch.nn.Sequential(torch.nn.Linear(3, 4), torch.nn.Linear(4, 2, bias=False))
+with patch("webbrowser.open_new_tab", return_value=False):
+    for params in (m[0].parameters(), m.parameters()):
+        opt = torch.optim.SGD(params, lr=0.1)
+        r = nt.validate(m,torch.ones(2,3),torch.tensor([0,0]),torch.nn.CrossEntropyLoss(),opt,dry_run=True,browser=True,delivery="local")
+        print(r.viewer_url)
+`;
+    const child = spawn(python, ["-c", script, dir], {
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    let output = "";
+    child.stdout.on("data", (chunk) => {
+      output += chunk.toString();
+    });
+    expect((await once(child, "close"))[0]).toBe(0);
+    const [error, ok] = output.trim().split(/\r?\n/);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(error);
+    await expect(page.locator(".pfBody")).toContainText(
+      "absent from the optimizer",
+    );
+    await page.locator('[data-path="0"]').click();
+    await page.getByRole("button", { name: "Locate 1" }).click();
+    await expect(page.locator('[data-path="1"].failed')).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.goto(ok);
+    await page.locator(".preflight summary").click();
+    await expect(page.locator(".pfBody")).toContainText("Step · Passed");
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.locator(".pfBody")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

@@ -39,7 +39,7 @@ export type State = {
   query: string;
 };
 export type Action =
-  | { type: "toggle" | "select" | "search"; id: string }
+  | { type: "toggle" | "select" | "search" | "locate"; id: string }
   | { type: "collapse" | "expand" | "failure" }
   | { type: "load"; result: Result };
 export const groupKey = (g: RolledGroup) => ":" + g.first;
@@ -99,6 +99,10 @@ export function reduce(s: State, a: Action): State {
   if (a.type === "collapse" || a.type === "failure") return start(s.result);
   if (a.type === "select") return { ...s, selected: a.id };
   const open = new Set(s.open);
+  if (a.type === "locate") {
+    reveal(root, (n) => n.id === a.id, open);
+    return { ...s, open, query: "", selected: a.id };
+  }
   if (a.type === "search") {
     const next = initial(s.result);
     if (a.id.trim()) reveal(root, (n) => match(n, a.id), next);

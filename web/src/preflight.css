@@ -1,0 +1,88 @@
+.preflight {
+  background: var(--chrome);
+  color: var(--ink);
+  border-bottom: 1px solid var(--soft);
+  font-size: 13px;
+}
+.preflight summary {
+  cursor: pointer;
+  padding: 12px 24px;
+  line-height: 1.6;
+}
+.preflight strong {
+  margin-right: 12px;
+}
+.pfCount,
+.preflight .skipped {
+  color: var(--muted);
+}
+.pfStages {
+  display: inline-flex;
+  gap: 18px;
+  float: right;
+}
+.pfStages span,
+.pfRow b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.preflight .error {
+  color: var(--red);
+}
+.preflight .pass {
+  color: #167357;
+}
+.preflight .warning {
+  color: #925400;
+}
+.dark .preflight .pass {
+  color: #77deb9;
+}
+.dark .preflight .warning {
+  color: #ffcc7c;
+}
+.pfBody {
+  max-height: min(25vh, 220px);
+  overflow: auto;
+  padding: 0 24px 8px;
+}
+.pfRow {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--soft);
+  overflow-wrap: anywhere;
+}
+.pfRow button {
+  background: var(--tint);
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  max-width: 28vw;
+  overflow-wrap: anywhere;
+}
+.card.pfWarning {
+  box-shadow: inset 4px 0 #db9425;
+}
+@media (max-width: 920px) {
+  .pfStages {
+    display: none;
+  }
+  .pfRow {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .pfRow button {
+    max-width: 100%;
+    justify-self: start;
+  }
+  .pfBody {
+    padding-inline: 14px;
+  }
+  .preflight summary {
+    padding: 9px 14px;
+  }
+}

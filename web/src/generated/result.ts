@@ -5,8 +5,13 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+export type Stage = "Forward" | "Loss" | "Gradients" | "Optimizer" | "Step";
+export type Status = "pass" | "warning" | "error" | "skipped";
+export type Message = string;
+export type ModulePath = string | null;
+export type Checks = Check[];
 export type SchemaVersion = string;
-export type Status = "ok" | "error";
+export type Status1 = "ok" | "error";
 export type LoadedFiles = string[];
 export type File = string;
 export type Line = number;
@@ -40,20 +45,27 @@ export type Groups = RolledGroup[];
 export type Warnings = {
   [k: string]: string | number;
 }[];
-export type ModulePath = string | null;
+export type ModulePath1 = string | null;
 export type Type = string;
-export type Message = string;
+export type Message1 = string;
 export type File1 = string | null;
 export type Line1 = number | null;
 export type Hint = string | null;
 
 export interface Result {
+  checks?: Checks;
   schema_version: SchemaVersion;
-  status: Status;
+  status: Status1;
   loaded_files: LoadedFiles;
   root: Node | null;
   warnings: Warnings;
   error: LoaderError | null;
+}
+export interface Check {
+  stage: Stage;
+  status: Status;
+  message: Message;
+  module_path: ModulePath;
 }
 export interface Node {
   source?: Source | null;
@@ -98,9 +110,9 @@ export interface RolledGroup {
   representative: Representative;
 }
 export interface LoaderError {
-  module_path: ModulePath;
+  module_path: ModulePath1;
   type: Type;
-  message: Message;
+  message: Message1;
   file: File1;
   line: Line1;
   hint: Hint;

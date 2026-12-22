@@ -60,7 +60,15 @@ class LoaderError(BaseModel):
     hint: str | None = None
 
 
+class Check(BaseModel):
+    stage: Literal["Forward", "Loss", "Gradients", "Optimizer", "Step"]
+    status: Literal["pass", "warning", "error", "skipped"]
+    message: str
+    module_path: str | None = None
+
+
 class Result(BaseModel):
+    checks: list[Check] = []
     schema_version: str = "0.2"
     status: Literal["ok", "error"] = "ok"
     loaded_files: list[str] = []

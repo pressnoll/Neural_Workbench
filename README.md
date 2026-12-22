@@ -1,8 +1,26 @@
-# NeuraTrace · Stage 5C
+# NeuraTrace · Stage 5D
 
 Use `import neuratrace as nt` and `report = nt.inspect(model)` to inspect an existing PyTorch module. See the [Python SDK guide](docs/sdk.md) for example inputs and state preservation.
 
 Inspect a trusted PyTorch model as you edit it. Run the local server for live updates or open saved inspection JSON in the standalone viewer.
+
+## Validate a training batch
+
+```python
+import torch
+import neuratrace as nt
+
+model = torch.nn.Linear(3, 2)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+report = nt.validate(
+    model, inputs=torch.randn(4, 3), targets=torch.tensor([0, 1, 1, 0]),
+    loss_fn=torch.nn.CrossEntropyLoss(), optimizer=optimizer, dry_run=True,
+)
+```
+
+Validation runs a training forward and backward on copies. The optional dry run also tries one optimizer update on the copy. Expand **Pre-training checks** to see which stages ran. **Locate** selects an affected layer. A successful batch cannot establish convergence or coverage of other data paths.
+
+Run `uv run python examples/preflight.py` after building the viewer to compare an omitted classifier with a corrected optimizer. See the [validation guide](docs/sdk.md#validate-a-training-batch) for limits and interpretation.
 
 ## Open a notebook inspection
 
