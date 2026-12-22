@@ -4,7 +4,7 @@ import type { Node, Result, RolledGroup } from "../generated/result";
 const validate = new Ajv({ strict: false }).compile<Result>(schema);
 export function readResult(value: unknown): Result {
   if (!validate(value) || value.schema_version !== "0.2")
-    throw Error("Choose a complete Neural Workbench 0.2 inspection JSON file.");
+    throw Error("Choose a complete NeuraTrace 0.2 inspection JSON file.");
   if (!value.root && !value.error)
     throw Error("This inspection has no model or error.");
   const ids = new Set<string>();

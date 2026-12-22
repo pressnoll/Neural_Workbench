@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from torch import nn
 
-from nwb.schema import Source
+from neuratrace.schema import Source
 
 from .errors import location
 

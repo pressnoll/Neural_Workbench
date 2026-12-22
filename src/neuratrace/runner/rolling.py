@@ -1,7 +1,7 @@
 import hashlib
 import json
 
-from nwb.schema import Node, RolledGroup
+from neuratrace.schema import Node, RolledGroup
 
 
 def roll(node: Node) -> str:

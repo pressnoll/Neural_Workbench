@@ -8,7 +8,7 @@ from time import perf_counter
 
 from watchfiles import awatch
 
-from nwb.schema import LoaderError, Result
+from neuratrace.schema import LoaderError, Result
 
 
 class Session:
@@ -48,7 +48,7 @@ class Session:
         cmd = [
             sys.executable,
             "-m",
-            "nwb.runner.main",
+            "neuratrace.runner.main",
             "--file",
             str(self.file),
             "--factory",

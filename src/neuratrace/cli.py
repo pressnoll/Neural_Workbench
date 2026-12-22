@@ -20,7 +20,7 @@ def inspect_model(
     cmd = [
         sys.executable,
         "-m",
-        "nwb.runner.main",
+        "neuratrace.runner.main",
         "--timeout",
         str(timeout),
         "--mode",
@@ -131,8 +131,8 @@ def display(node: Node, indent: str = "", repeat: str = "") -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="nwb")
-    parser.add_argument("--version", action="version", version=f"nwb {__version__}")
+    parser = argparse.ArgumentParser(prog="neuratrace")
+    parser.add_argument("--version", action="version", version=f"neuratrace {__version__}")
     commands = parser.add_subparsers(required=True, dest="command")
     live = commands.add_parser("serve", help="Watch a trusted local Python model")
     live.add_argument("target")

@@ -1,4 +1,4 @@
-from nwb.runner.shapes import parse
+from neuratrace.runner.shapes import parse
 from tests.fixtures.models import bug_broadcast
 from tests.test_inspect import cli
 from tests.test_shapes import run

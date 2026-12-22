@@ -12,7 +12,7 @@ def load(target: str) -> nn.Module:
     if not sep or not name:
         raise ValueError("Expected file.py:factory")
     path = Path(filename).resolve(strict=True)
-    spec = importlib.util.spec_from_file_location("_nwb_model", path)
+    spec = importlib.util.spec_from_file_location("_neuratrace_model", path)
     if not spec or not spec.loader:
         raise ValueError("Expected a Python source file")
     sys.path.insert(0, str(path.parent))

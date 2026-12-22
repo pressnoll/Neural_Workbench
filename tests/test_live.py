@@ -9,10 +9,10 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 from torch import nn
 
-from nwb.runner.source import capture
-from nwb.schema import Result
-from nwb.server.app import create_app
-from nwb.server.watcher import Session
+from neuratrace.runner.source import capture
+from neuratrace.schema import Result
+from neuratrace.server.app import create_app
+from neuratrace.server.watcher import Session
 
 DIR = Path(__file__).parent / "fixtures/models"
 
@@ -34,7 +34,7 @@ def test_protocol(name):
         [
             sys.executable,
             "-m",
-            "nwb.runner.main",
+            "neuratrace.runner.main",
             "--file",
             str(DIR / (name + ".py")),
             "--factory",

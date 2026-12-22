@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Result } from "./generated/result";
 export const live =
   typeof document !== "undefined" &&
-  !!document.querySelector('meta[name="nwb-live"]');
+  !!document.querySelector('meta[name="neuratrace-live"]');
 export interface Snapshot {
   status: "idle" | "running" | "ok" | "error" | "timeout";
   name: string;

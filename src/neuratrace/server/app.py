@@ -91,7 +91,7 @@ def create_app(session: Session | None, port: int) -> FastAPI:
         async def viewer():
             html = (DIST / "index.html").read_text(encoding="utf8")
             return HTMLResponse(
-                html.replace("<head>", '<head><meta name="nwb-live" content="1">'),
+                html.replace("<head>", '<head><meta name="neuratrace-live" content="1">'),
                 headers={"Cache-Control": "no-store"},
             )
 

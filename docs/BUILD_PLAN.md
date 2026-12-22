@@ -1,12 +1,12 @@
 <PARSED TEXT FOR PAGE: 1 / 31>
-Neural Workbench: open-source MVP build
+NeuraTrace: open-source MVP build
 plan
  Dec 13, 2026 · ​Jenom
 
 
 
 What we are building
-Neural Workbench is an open-source tool that shows a PyTorch model while you write it:
+NeuraTrace is an open-source tool that shows a PyTorch model while you write it:
 the module tree, parameter counts and the tensor shape between layers, refreshed each
 time you save the file. It runs on your machine, needs no weights and no GPU, and
 collapses big models so you open only the parts you care about.
@@ -100,9 +100,9 @@ Phase 0.
 
 Open questions
 
-  1. Name. Check that "neuralworkbench" is free on PyPI and GitHub before scaffolding.
+  1. Name. Check that "NeuraTrace" is free on PyPI and GitHub before scaffolding.
      Rename now if it is not.
-  2. How the tool finds the model. Proposal: nwb serve path/to/file.py:build_model ,
+  2. How the tool finds the model. Proposal: neuratrace serve path/to/file.py:build_model ,
      where build_model takes no arguments and returns an nn.Module . Auto-discovery
      can come later.
   3. Example input. Proposal: a flag such as --input "x:float32[1,3,224,224]" , or an
@@ -141,7 +141,7 @@ Components
      Viewer: a React app that renders a collapsed tree and expands only what you open.
 
 Result format. The values below are illustrative. The pydantic models in
-src/nwb/schema.py define the real schema and generate the TypeScript types.
+src/neuratrace/schema.py define the real schema and generate the TypeScript types.
 
  {
      "schema_version": "0.1",
@@ -243,9 +243,9 @@ version, then cut. Save this at the repo root:
 
 
  # Conventions
- - Pydantic models in src/nwb/schema.py are the source of truth. Never hand-
+ - Pydantic models in src/neuratrace/schema.py are the source of truth. Never hand-
  edit web/src/generated/.
- - User code runs only in a subprocess (nwb.runner) with a timeout. Never
+ - User code runs only in a subprocess (neuratrace.runner) with a timeout. Never
  import user files in the server process.
  - Everything must work on CPU with no weights. Build models under
  torch.device("meta").
@@ -310,11 +310,11 @@ Deliverables
 
                                                                                          7 / 31
 <PARSED TEXT FOR PAGE: 8 / 31>
- neural-workbench/
+ NeuraTrace/
    CLAUDE.md README.md         LICENSE     pyproject.toml
    docs/BUILD_PLAN.md
    scripts/gen_types.py                   # pydantic schema -> TypeScript types
-   src/nwb/
+   src/neuratrace/
      cli.py       schema.py
         runner/    loader.py tree.py rolling.py shapes.py errors.py main.py
         server/    app.py watcher.py ws.py
@@ -363,7 +363,7 @@ Acceptance checks
                                                                                               8 / 31
 <PARSED TEXT FOR PAGE: 9 / 31>
     uv run pytest -q , uv run ruff check . , uv run mypy src , pnpm -C web test -
-   -run and uv run nwb --version all succeed.
+   -run and uv run neuratrace --version all succeed.
    A test instantiates every good fixture on CPU and compares it with
    tests/fixtures/expected/*.json , which a committed script generated from a real
    run. Nobody types those values by hand.
@@ -373,14 +373,14 @@ Prompt 0.1: scaffold
 
  Context: Phase 0, task 0.1 of @docs/BUILD_PLAN.md.
  Goal: scaffold an empty, fully wired monorepo for an open-source tool called
- nwb (placeholder name).
- Create: pyproject.toml (src layout, package nwb, Python >=3.10; dependencies
+ neuratrace.
+ Create: pyproject.toml (src layout, package neuratrace, Python >=3.10; dependencies
  torch, fastapi, uvicorn, watchfiles, pydantic; dev dependencies pytest, ruff,
- mypy), a console script `nwb` at nwb.cli:main that prints its version, a web/
+ mypy), a console script `neuratrace` at neuratrace.cli:main that prints its version, a web/
  app (Vite, React, TypeScript, Vitest, Playwright), the directory layout from
  the plan, an Apache-2.0 LICENSE and a minimal README.
  Done when: uv sync, uv run pytest -q, uv run ruff check ., uv run mypy src,
- pnpm -C web install, pnpm -C web test --run and uv run nwb --version all
+ pnpm -C web install, pnpm -C web test --run and uv run neuratrace --version all
  succeed, each with one placeholder test.
  Constraints: do not require a CUDA build of torch; document how to install
  the CPU build. No other features.
@@ -442,7 +442,7 @@ Deliverables
    shapes and the signatures of the children, recursively.
    Hugging Face loader: reads only the model config, then builds the model from that
    config on the meta device.
-   CLI: nwb inspect path/to/file.py:build --json and nwb inspect --hf <model-
+   CLI: neuratrace inspect path/to/file.py:build --json and neuratrace inspect --hf <model-
    name> --json .
 
 Acceptance checks
@@ -483,7 +483,7 @@ Prompt 1.1: schema and tree builder
 
  Context: Phase 1, task 1.1 of @docs/BUILD_PLAN.md.
  Goal: define the result schema and build the module tree from an nn.Module.
- Files: src/nwb/schema.py, src/nwb/runner/tree.py, tests/test_tree.py.
+ Files: src/neuratrace/schema.py, src/neuratrace/runner/tree.py, tests/test_tree.py.
  Done when: for the mlp, cnn_skip and mini_gpt fixtures, tree JSON matches
  tests/fixtures/expected/*.json on paths and parameter counts; a tied-weights
  fixture counts the shared parameter once.
@@ -542,7 +542,7 @@ Prompt 1.4: Hugging Face from config
  config (AutoConfig), builds the matching architecture with
  AutoModel.from_config (or AutoModelForCausalLM where the config says so)
  under `torch.device("meta")`, and returns the module. transformers is an
- optional extra: `pip install nwb[hf]`.
+ optional extra: `pip install neuratrace[hf]`.
  Done when: a test with a tiny hand-written GPT-2 config matches the parameter
  count of the same config built on CPU; a network test, marked
  @pytest.mark.network and skipped by default, builds `gpt2` and prints its
@@ -555,7 +555,7 @@ Prompt 1.4: Hugging Face from config
 Prompt 1.5: command line and size benchmark
 
  Context: Phase 1, task 1.5 of @docs/BUILD_PLAN.md.
- Goal: add `nwb inspect <file.py:factory | --hf NAME> [--json]` that runs
+ Goal: add `neuratrace inspect <file.py:factory | --hf NAME> [--json]` that runs
  loader, tree and rolling in a subprocess and prints the result; add
  scripts/bench_meta.py that builds a 24B-class Llama-style config (hidden
  5120, 40 layers, intermediate 32768, 32 heads, 8 KV heads, head_dim 128,
@@ -644,7 +644,7 @@ Prompt 2.1: input spec and shape recorder
  forward hooks with kwargs. Support tensors, tuples, lists, dicts and objects
  that subclass OrderedDict (Hugging Face outputs). Record an execution index
  and a call count per module.
- Files: src/nwb/runner/shapes.py, tests/test_shapes.py.
+ Files: src/neuratrace/runner/shapes.py, tests/test_shapes.py.
  Done when: for mlp, cnn_skip and mini_gpt the recorded shapes and dtypes
  equal tests/fixtures/expected/*.json at every module path, and a shared
  module called twice keeps both records.
@@ -662,7 +662,7 @@ Prompt 2.2: pin errors to a module and a line
  frame that belongs to the user's files (exclude site-packages and torch
  internals). The partial shape records gathered before the failure must still
  be returned.
- Files: src/nwb/runner/errors.py, tests/test_errors.py.
+ Files: src/neuratrace/runner/errors.py, tests/test_errors.py.
  Done when: bug_shape.py reports the second Linear's path and the line number
  of its definition or call in the fixture; bug_dynamic.py reports a readable
  value-dependent-operation message; assert module path and line, not the
@@ -685,7 +685,7 @@ Prompt 2.3: broadcast warning
  elementwise ops on meta tensors and emits a Warning when one operand has
  shape (N,) and the other (N, 1), producing (N, N). Each warning carries the
  user's file and line from the Python stack. De-duplicate by line.
- Files: src/nwb/runner/broadcast.py, tests/test_broadcast.py.
+ Files: src/neuratrace/runner/broadcast.py, tests/test_broadcast.py.
  Done when: bug_broadcast.py yields exactly one warning on the right line;
  mlp, cnn_skip and mini_gpt yield none; an attention-mask style broadcast
  (B,1,T,T) with (B,H,T,T) yields none.
@@ -744,7 +744,7 @@ Deliverables
 
 Acceptance checks
 
-   Static JSON from nwb inspect for mini_gpt renders with the 4 blocks shown as one
+   Static JSON from neuratrace inspect for mini_gpt renders with the 4 blocks shown as one
    "x 4" card. Expanding it shows 4 cards.
    The JSON for the 24B-class config from Phase 1 loads, and its first paint stays under
    the DOM budget. Playwright counts the nodes and the test fails above the limit.
@@ -753,7 +753,7 @@ Acceptance checks
    Playwright screenshots exist for three states: collapsed mini_gpt , one block
    expanded, and the error state for bug_shape . Claude Code reads the screenshots
    and states what it sees.
-   The production build copies into src/nwb/web_dist/ .
+   The production build copies into src/neuratrace/web_dist/ .
 
 Design rules
 
@@ -771,10 +771,10 @@ Prompt 3.1: types and fixture loading
                                                                                            17 / 31
 <PARSED TEXT FOR PAGE: 18 / 31>
  Context: Phase 3, task 3.1 of @docs/BUILD_PLAN.md.
- Goal: generate TypeScript types from the pydantic models in src/nwb/schema.py
+ Goal: generate TypeScript types from the pydantic models in src/neuratrace/schema.py
  with scripts/gen_types.py (pydantic model_json_schema, then json-schema-to-
  typescript), write them to web/src/generated/, and add web/src/fixtures/ with
- JSON produced by `nwb inspect` for mlp, mini_gpt, bug_shape and the 24B-class
+ JSON produced by `neuratrace inspect` for mlp, mini_gpt, bug_shape and the 24B-class
  config.
  Done when: `uv run python scripts/gen_types.py` is idempotent, `pnpm -C web
  exec tsc --noEmit` passes, and a Vitest test loads each fixture through the
@@ -839,7 +839,7 @@ Prompt 3.4: visual checks and the render budget
 
 
 Phase 4: live connection to your code
-Phase 4 makes nwb serve file.py:build open the viewer and refresh it a second or two
+Phase 4 makes neuratrace serve file.py:build open the viewer and refresh it a second or two
 after every save, keeping the last good view when a save is broken. Rough effort: about 1
 week (my estimate, not data).
 
@@ -871,7 +871,7 @@ Deliverables
    Editor links: clicking a node opens vscode://file/<path>:<line> by default. A flag,
    for example --editor-url "vscode://file/{path}:{line}" , changes the template
    for other editors.
-   CLI: nwb serve file.py:build --input "x:float32[1,3,224,224]" --port 8765 -
+   CLI: neuratrace serve file.py:build --input "x:float32[1,3,224,224]" --port 8765 -
    -timeout 20 --open .
 
 Acceptance checks
@@ -909,7 +909,7 @@ Known traps for this phase
 Prompt 4.1: runner protocol
 
  Context: Phase 4, task 4.1 of @docs/BUILD_PLAN.md.
- Goal: implement runner/main.py as `python -m nwb.runner.main --file F --
+ Goal: implement runner/main.py as `python -m neuratrace.runner.main --file F --
  factory NAME --input SPEC --timeout S`. It runs the Phase 1 loader, tree and
  rolling and the Phase 2 shape recorder and error pinning, then prints exactly
  one JSON document (the schema's Result: tree, shapes, warnings, optional
@@ -926,7 +926,7 @@ Prompt 4.1: runner protocol
 Prompt 4.2: server and WebSocket
 
  Context: Phase 4, task 4.2 of @docs/BUILD_PLAN.md.
- Goal: server/app.py with FastAPI: serve src/nwb/web_dist at /, GET /api/state
+ Goal: server/app.py with FastAPI: serve src/neuratrace/web_dist at /, GET /api/state
  returning the current status and last good result, and a /ws WebSocket that
  pushes {type: running|result|error} messages. Bind to 127.0.0.1. Add
  middleware that returns 403 when the Host or Origin header is not localhost,
@@ -980,7 +980,7 @@ Prompt 4.5: end-to-end live test
 
  Context: Phase 4, task 4.5 of @docs/BUILD_PLAN.md.
  Goal: a Playwright test that copies tests/fixtures/models/mlp.py to a temp
- folder, starts `nwb serve` on a free port against it, opens the page, changes
+ folder, starts `neuratrace serve` on a free port against it, opens the page, changes
  a Linear layer's out_features in the file, and asserts that the parameter
  count on the page updates; then writes a syntax error and asserts the banner
  and the dimmed last good view; then fixes it and asserts recovery. Also
@@ -1000,7 +1000,7 @@ without Node installed. Rough effort: 3 to 5 days (my estimate, not data).
 Deliverables
 
    Packaging: pyproject.toml with the Hatchling build backend, the built UI included in
-   the wheel from src/nwb/web_dist/ , and an optional extra nwb[hf] for Hugging Face
+   the wheel from src/neuratrace/web_dist/ , and an optional extra neuratrace[hf] for Hugging Face
    support.
    PyTorch is not pinned. The README tells users to install it first, for example pip
    install torch --index-url https://download.pytorch.org/whl/cpu for the CPU
@@ -1014,7 +1014,7 @@ Deliverables
    Docs in docs/ : quickstart, input contract, limitations, architecture.
    Examples in examples/ : mlp , mini_gpt and a Hugging Face example.
    CI additions: build the UI, build the wheel, install it into a clean virtual environment and
-   smoke-test nwb serve . Add Windows and macOS to the test matrix.
+   smoke-test neuratrace serve . Add Windows and macOS to the test matrix.
    Release workflow: publish to TestPyPI first, then PyPI, using trusted publishing
    (GitHub Actions with OpenID Connect, no stored tokens). Tag v0.1.0 and write a
    short CHANGELOG.md .
@@ -1023,7 +1023,7 @@ Deliverables
 Acceptance checks
 
    In a fresh virtual environment with no Node installed, pip install of the built wheel
-   followed by nwb serve examples/mlp.py:build serves the UI.
+   followed by neuratrace serve examples/mlp.py:build serves the UI.
    CI is green on Linux and Windows at minimum.
    Someone who has never seen the project follows the README cold and reaches a
    working view in under 10 minutes. A classmate is enough.
@@ -1045,10 +1045,10 @@ Prompt 5.1: packaging
 
  Context: Phase 5, task 5.1 of @docs/BUILD_PLAN.md.
  Goal: make `python -m build` produce a wheel and an sdist that contain the
- built web UI (src/nwb/web_dist) so users need no Node. Use Hatchling, add the
+ built web UI (src/neuratrace/web_dist) so users need no Node. Use Hatchling, add the
  optional extra [hf] for transformers, and add a CI job that builds the UI,
  builds the wheel, installs it in a clean venv without Node, and smoke-tests
- `nwb serve examples/mlp.py:build` by fetching /api/state.
+ `neuratrace serve examples/mlp.py:build` by fetching /api/state.
  Done when: the job passes locally in a clean venv (show the commands and
  output), and `unzip -l dist/*.whl` lists web_dist/index.html.
  Constraints: do not pin torch; do not include tests or fixtures in the wheel.
@@ -1180,7 +1180,7 @@ Prompt 6.1: study materials
  counterbalancing table that assigns variants and conditions for 8
  participants.
  Done when: every variant imports and its seeded bug fails as described (show
- the output), and `nwb serve` loads each one.
+ the output), and `neuratrace serve` loads each one.
  Constraints: no hints in the file names or comments; keep each model under 5M
  parameters except task 3, which uses a Hugging Face GPT-2 config.
 

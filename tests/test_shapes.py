@@ -5,9 +5,9 @@ import pytest
 import torch
 from torch import nn
 
-from nwb.runner.shapes import parse, trace
-from nwb.runner.tree import tree
-from nwb.schema import Result
+from neuratrace.runner.shapes import parse, trace
+from neuratrace.runner.tree import tree
+from neuratrace.schema import Result
 from scripts.gen_golden import GOOD, OUT, record
 from tests.test_inspect import cli, walk
 
@@ -94,7 +94,7 @@ def test_hf_forward(tmp_path):
         (n.id, n.calls) for n in walk(cpu.root)
     ]
     assert meta.root.out_shapes[0].shape == [1, 16, 128]
-    (tmp_path / "config.json").write_text('{"model_type":"nwb_unsupported"}')
+    (tmp_path / "config.json").write_text('{"model_type":"neuratrace_unsupported"}')
     assert cli("--hf", str(tmp_path), "--forward")["error"]
 
 

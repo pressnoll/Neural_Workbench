@@ -8,8 +8,8 @@ import pytest
 import torch
 from torch import nn
 
-from nwb.runner.rolling import roll
-from nwb.runner.tree import tree
+from neuratrace.runner.rolling import roll
+from neuratrace.runner.tree import tree
 from scripts.gen_golden import GOOD, OUT
 
 
@@ -52,7 +52,7 @@ def test_tied():
 
 def cli(*args):
     r = subprocess.run(
-        [sys.executable, "-m", "nwb.cli", "inspect", *args, "--json"],
+        [sys.executable, "-m", "neuratrace.cli", "inspect", *args, "--json"],
         capture_output=True,
         text=True,
         timeout=60,
@@ -106,7 +106,7 @@ def test_hf(tmp_path):
 
 
 @pytest.mark.network
-@pytest.mark.skipif(not os.getenv("NWB_NETWORK"), reason="opt-in Hub access")
+@pytest.mark.skipif(not os.getenv("NEURATRACE_NETWORK"), reason="opt-in Hub access")
 def test_online():
     print(cli("--hf", "gpt2")["root"]["param_count"])
 

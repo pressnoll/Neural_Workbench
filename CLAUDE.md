@@ -10,9 +10,9 @@
 
 
  # Conventions
- - Pydantic models in src/nwb/schema.py are the source of truth. Never hand-
+ - Pydantic models in src/neuratrace/schema.py are the source of truth. Never hand-
  edit web/src/generated/.
- - User code runs only in a subprocess (nwb.runner) with a timeout. Never
+ - User code runs only in a subprocess (neuratrace.runner) with a timeout. Never
  import user files in the server process.
  - Everything must work on CPU with no weights. Build models under
  torch.device("meta").

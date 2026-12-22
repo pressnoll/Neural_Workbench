@@ -1,4 +1,6 @@
-# Neural Workbench · Phase 4
+# NeuraTrace · Stage 5A
+
+Use `import neuratrace as nt` and `report = nt.inspect(model)` to inspect an existing PyTorch module. See the [Python SDK guide](docs/sdk.md) for example inputs and state preservation.
 
 Inspect a trusted PyTorch model as you edit it. Run the local server for live updates or open saved inspection JSON in the standalone viewer.
 
@@ -10,12 +12,12 @@ From the repository root, use uv, Python 3.12, Node 24 and pnpm 11.25.0. Build t
 uv sync --locked
 pnpm -C web install --frozen-lockfile
 pnpm -C web build
-uv run nwb serve examples/grain_net.py:build --input "input:float32[1,3,64,64]" --open
+uv run neuratrace serve examples/grain_net.py:build --input "input:float32[1,3,64,64]" --open
 ```
 
 The browser opens [the local viewer](http://127.0.0.1:8765/). Stop the server with Ctrl+C. GrainNet starts at 5,220 parameters. In a working copy, change the classifier from four to five outputs and save. The total should become 5,253 and the output should be [1,5]. Undo the edit and save again to restore the original model.
 
-Use `uv run nwb serve tests/fixtures/models/mini_gpt.py:build --open` for an example that supplies its own inputs. Explicit --input arguments replace EXAMPLE_INPUT. If neither is available, live mode inspects structure alone. Repeat --input for several tensors. Add --warn-broadcast to check for vector/column broadcasts during a forward pass.
+Use `uv run neuratrace serve tests/fixtures/models/mini_gpt.py:build --open` for an example that supplies its own inputs. Explicit --input arguments replace EXAMPLE_INPUT. If neither is available, live mode inspects structure alone. Repeat --input for several tensors. Add --warn-broadcast to check for vector/column broadcasts during a forward pass.
 
 **Only serve trusted code.** The factory and imports run with your permissions in the model directory on every inspection. The worker is a separate process, not a sandbox. The server binds to 127.0.0.1 and accepts local Host and Origin values on the selected port. Do not expose it through a public proxy. Results can contain absolute source paths. Review saved JSON before sharing it.
 
@@ -37,7 +39,7 @@ Playwright measured 10 successive saved layer-size changes per model. Each inter
 
 Both medians exceeded the two-second goal here. The worker interval includes process startup, imports, inspection, serialization and shutdown. It accounts for most of the delay. The quiet period, file events and browser update together accounted for roughly 0.35 s outside that interval. The worker starts fresh for each run to avoid retaining user imports. The Phase 2 warm forward benchmark excludes process overhead.
 
-To reproduce after installing the browser and building the app, set NWB_BENCH=1 in your environment and run `pnpm -C web exec playwright test live.ts --workers=1`. The regular suite uses a single edit per model plus failure and recovery checks.
+To reproduce after installing the browser and building the app, set NEURATRACE_BENCH=1 in your environment and run `pnpm -C web exec playwright test live.ts --workers=1`. The regular suite uses a single edit per model plus failure and recovery checks.
 
 ## Open the saved-file viewer
 
@@ -53,7 +55,7 @@ Open the URL printed by Vite. The selector includes GrainNet, MiniGPT, a small M
 To inspect your own file, generate a schema 0.2 result with uv in a second terminal. Choose **Open JSON** in the viewer. The browser reads the selected file locally. It does not execute Python.
 
 ```sh
-uv run nwb inspect examples/grain_net.py:build --input "input:float32[1,3,64,64]" --json > grain.json
+uv run neuratrace inspect examples/grain_net.py:build --input "input:float32[1,3,64,64]" --json > grain.json
 ```
 
 Use UTF-8 when redirecting output. In Windows PowerShell 5.1, pipe through `Set-Content -Encoding utf8 grain.json` instead of using the default redirection encoding.
@@ -78,21 +80,21 @@ pnpm -C web exec playwright install chromium --only-shell
 pnpm -C web e2e
 ```
 
-The production build replaces the generated directory src/nwb/web_dist. To preview it locally, run `pnpm -C web exec vite preview --outDir ../src/nwb/web_dist`. The browser tests use the built app and refresh the screenshots under web/e2e/screenshots.
+The production build replaces the generated directory src/neuratrace/web_dist. To preview it locally, run `pnpm -C web exec vite preview --outDir ../src/neuratrace/web_dist`. The browser tests use the built app and refresh the screenshots under web/e2e/screenshots.
 
 ## Inspect a model
 
 From the project root with uv installed, run these commands. The first command prints a compact tree. The second returns JSON with every layer path, parameter shapes, counts and repeat ranges.
 
 ```sh
-uv run nwb inspect examples/grain_net.py:build
-uv run nwb inspect tests/fixtures/models/mini_gpt.py:build --json
-uv run --extra hf nwb inspect --hf gpt2
+uv run neuratrace inspect examples/grain_net.py:build
+uv run neuratrace inspect tests/fixtures/models/mini_gpt.py:build --json
+uv run --extra hf neuratrace inspect --hf gpt2
 ```
 
 The local target must be a Python file and a no-argument factory returning an nn.Module. Importing and calling a factory executes Python with your permissions. Only open trusted code. The child process has a 60-second timeout (change with --timeout). It is not a sandbox. Construction defaults to the meta device and blocks ordinary torch.load calls. Explicit device choices and custom code can still allocate memory or perform I/O.
 
-Hugging Face mode uses the config only and disables remote code. A local config directory works offline. Use the hf extra when running HF commands. The network test is opt-in via NWB_NETWORK=1.
+Hugging Face mode uses the config only and disables remote code. A local config directory works offline. Use the hf extra when running HF commands. The network test is opt-in via NEURATRACE_NETWORK=1.
 
 The empty path denotes the root. Each node counts distinct parameters in its subtree, so shared weights can appear in multiple siblings but only once at the root. Each group references the first child as its representative and includes both endpoints. Text shows one example per group. JSON retains all children. By default the inspector skips forward execution. A source check warns about direct nonzero references in the top-level forward method.
 
@@ -101,11 +103,11 @@ The empty path denotes the root. Each node counts distinct parameters in its sub
 The basic inspector remains structure-only. To run a forward pass in evaluation mode without gradients, supply one of the following options. The worker uses meta tensors without loading trained weights. Only inspect trusted Python code.
 
 ```sh
-uv run nwb inspect examples/grain_net.py:build --input "input:float32[1,3,64,64]"
-uv run nwb inspect tests/fixtures/models/mini_gpt.py:build --forward --json
-uv run nwb inspect tests/fixtures/models/bug_shape.py:build --forward --json
-uv run nwb inspect tests/fixtures/models/bug_broadcast.py:build --warn-broadcast
-uv run --extra hf nwb inspect --hf gpt2 --input "input_ids:int64[1,16]"
+uv run neuratrace inspect examples/grain_net.py:build --input "input:float32[1,3,64,64]"
+uv run neuratrace inspect tests/fixtures/models/mini_gpt.py:build --forward --json
+uv run neuratrace inspect tests/fixtures/models/bug_shape.py:build --forward --json
+uv run neuratrace inspect tests/fixtures/models/bug_broadcast.py:build --warn-broadcast
+uv run --extra hf neuratrace inspect --hf gpt2 --input "input_ids:int64[1,16]"
 ```
 
 - Repeat `--input` for several keyword arguments. Use the exact forward argument names. Explicit specifications replace the entire example dictionary. Dimensions are concrete nonnegative integers. Use empty brackets for a scalar.
@@ -141,7 +143,7 @@ uv run --extra hf python scripts/check.py
 pnpm -C web dev
 ```
 
-Open the local URL printed by Vite. The browser download is needed for end-to-end checks only. To view the standalone prototype without installing dependencies, open docs/NeuralWorkbench-v9.html.
+Open the local URL printed by Vite. The browser download is needed for end-to-end checks only. To view the standalone prototype without installing dependencies, open docs/NeuraTrace-v9.html.
 
 ## Model checks
 
@@ -151,4 +153,4 @@ The five bug fixtures are intentional. The syntax example cannot be parsed and t
 
 ## Scope
 
-The extracted build plan is in docs/BUILD_PLAN.md. The workflow runs on pushes and pull requests once hosted on GitHub. No publishing is configured. The temporary package name is nwb. The project license follows the plan's proposed Apache-2.0 license. The prototype retains its icon notice.
+The extracted build plan is in docs/BUILD_PLAN.md. The workflow runs on pushes and pull requests once hosted on GitHub. No publishing is configured. The Python package and command are named neuratrace. The project license follows the plan's proposed Apache-2.0 license. The prototype retains its icon notice.

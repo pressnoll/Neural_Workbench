@@ -14,7 +14,7 @@ DEST = ROOT / "web/src/fixtures"
 
 def generate(name, *args):
     proc = subprocess.run(
-        [sys.executable, "-m", "nwb.cli", "inspect", *args, "--json"],
+        [sys.executable, "-m", "neuratrace.cli", "inspect", *args, "--json"],
         cwd=ROOT,
         capture_output=True,
         text=True,

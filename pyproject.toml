@@ -1,10 +1,10 @@
 [project]
-name="nwb"
+name="neuratrace"
 version="0.0.1"
 requires-python=">=3.10"
 dependencies=["torch>=2.3","fastapi","uvicorn","websockets>=13","watchfiles","pydantic>=2","numpy"]
 [project.scripts]
-nwb="nwb.cli:main"
+neuratrace="neuratrace.cli:main"
 [build-system]
 requires=["hatchling"]
 build-backend="hatchling.build"
@@ -28,3 +28,8 @@ markers=["network: requires HF Hub"]
 module = ["transformers", "transformers.*"]
 follow_imports = "skip"
 ignore_missing_imports = true
+
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/neuratrace"]
+artifacts = ["src/neuratrace/web_dist/**"]

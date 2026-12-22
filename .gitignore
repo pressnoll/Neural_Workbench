@@ -5,4 +5,4 @@ node_modules/
 dist/
 test-results/
 playwright-report/
-src/nwb/web_dist/
+src/neuratrace/web_dist/

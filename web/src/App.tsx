@@ -49,7 +49,7 @@ export function App() {
     } catch {
       if (ticket === seq.current)
         report(
-          "Could not open the result. Choose an unmodified JSON file from nwb inspect --json (schema 0.2).",
+          "Could not open the result. Choose an unmodified JSON file from neuratrace inspect --json (schema 0.2).",
         );
     }
   }
@@ -77,7 +77,7 @@ export function App() {
       <header>
         <div className="brand">
           <Layers3 />
-          Neural Workbench
+          NeuraTrace
         </div>
         {!first && <span className="slash">/</span>}
         {first ? (

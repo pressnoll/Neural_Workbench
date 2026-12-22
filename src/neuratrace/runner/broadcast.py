@@ -2,7 +2,7 @@ from torch import Tensor
 from torch.overrides import TorchFunctionMode
 from torch.utils._python_dispatch import TorchDispatchMode
 
-from nwb.schema import Result
+from neuratrace.schema import Result
 
 from .errors import location
 

@@ -22,7 +22,7 @@ jobs:
       - run: uv sync --locked --extra hf
       - run: uv run --extra hf ruff check .
       - run: uv run --extra hf mypy src
-      - run: uv run --extra hf nwb --version
+      - run: uv run --extra hf neuratrace --version
       - run: uv run --extra hf pytest -q
   web:
     runs-on: ubuntu-latest

@@ -4,9 +4,9 @@ from statistics import median
 
 import torch
 
-from nwb.runner.shapes import trace
-from nwb.runner.tree import tree
-from nwb.schema import Result
+from neuratrace.runner.shapes import trace
+from neuratrace.runner.tree import tree
+from neuratrace.schema import Result
 from tests.fixtures.models import mini_gpt
 
 

@@ -117,7 +117,7 @@ for (const fails of [false, true]) {
           response,
           body: (await response.text()).replace(
             "<head>",
-            '<head><meta name="nwb-live" content="1">',
+            '<head><meta name="neuratrace-live" content="1">',
           ),
         });
       });

@@ -23,7 +23,7 @@ for (const name of ["mlp", "mini_gpt"]) {
       "Install the Python project before running live tests",
     );
     test.setTimeout(480000);
-    const dir = await mkdtemp(join(tmpdir(), "nwb-"));
+    const dir = await mkdtemp(join(tmpdir(), "neuratrace-"));
     const file = join(dir, name + ".py");
     const original = await readFile(
       "../tests/fixtures/models/" + name + ".py",
@@ -41,7 +41,7 @@ for (const name of ["mlp", "mini_gpt"]) {
     const url = "http://127.0.0.1:" + port;
     const child = spawn(
       python,
-      ["-m", "nwb.cli", "serve", file + ":build", "--port", String(port)],
+      ["-m", "neuratrace.cli", "serve", file + ":build", "--port", String(port)],
       {
         stdio: ["ignore", "ignore", "inherit"],
         env: { ...process.env, OMP_NUM_THREADS: "1" },
@@ -72,7 +72,7 @@ for (const name of ["mlp", "mini_gpt"]) {
       );
       const elapsed: number[] = [],
         workers: number[] = [];
-      const rounds = process.env.NWB_BENCH === "1" ? 10 : 1;
+      const rounds = process.env.NEURATRACE_BENCH === "1" ? 10 : 1;
       for (let i = 1; i <= rounds; i++) {
         const next =
           name === "mlp"

@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from nwb.schema import Result
+from neuratrace.schema import Result
 
 web = Path(__file__).resolve().parents[1] / "web"
 out = web / "src/generated"

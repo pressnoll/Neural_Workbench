@@ -4,7 +4,7 @@ from types import FrameType
 
 from torch import nn
 
-from nwb.schema import LoaderError, Node
+from neuratrace.schema import LoaderError, Node
 
 Location = tuple[str, int]
 

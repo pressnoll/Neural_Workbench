@@ -4,12 +4,12 @@ export default defineConfig({
   testMatch: ["**/views.ts", "**/live.ts"],
   webServer: {
     command:
-      "pnpm exec vite preview --outDir ../src/nwb/web_dist --port 5173 --strictPort",
+      "pnpm exec vite preview --outDir ../src/neuratrace/web_dist --port 5173 --strictPort",
     url: "http://localhost:5173",
   },
   use: {
     launchOptions: {
-      executablePath: (globalThis as any).process.env.NWB_BROWSER,
+      executablePath: (globalThis as any).process.env.NEURATRACE_BROWSER,
     },
     baseURL: "http://localhost:5173",
   },

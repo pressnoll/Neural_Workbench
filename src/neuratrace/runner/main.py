@@ -7,7 +7,7 @@ import textwrap
 import traceback
 from pathlib import Path
 
-from nwb.schema import LoaderError, Result
+from neuratrace.schema import LoaderError, Result
 
 
 def run(
@@ -39,7 +39,7 @@ def run(
         result = Result(root=root, loaded_files=files)
         if forward is None:
             forward = bool(
-                inputs or hasattr(sys.modules.get("_nwb_model"), "EXAMPLE_INPUT")
+                inputs or hasattr(sys.modules.get("_neuratrace_model"), "EXAMPLE_INPUT")
             )
         if forward:
             from .shapes import parse, trace
@@ -48,7 +48,7 @@ def run(
                 if inputs:
                     kwargs = parse(inputs)
                 elif filename:
-                    example = getattr(sys.modules["_nwb_model"], "EXAMPLE_INPUT", None)
+                    example = getattr(sys.modules["_neuratrace_model"], "EXAMPLE_INPUT", None)
                     if not isinstance(example, dict):
                         raise ValueError(
                             "Define EXAMPLE_INPUT or provide --input name:dtype[dimensions]"

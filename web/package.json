@@ -1,12 +1,12 @@
 {
-  "name": "nwb-web",
+  "name": "neuratrace-web",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "test": "vitest",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --outDir ../src/nwb/web_dist --emptyOutDir",
+    "build": "tsc --noEmit && vite build --outDir ../src/neuratrace/web_dist --emptyOutDir",
     "e2e": "playwright test"
   },
   "dependencies": {

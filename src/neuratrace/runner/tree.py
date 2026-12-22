@@ -1,6 +1,6 @@
 from torch import nn
 
-from nwb.schema import Node, Parameter
+from neuratrace.schema import Node, Parameter
 
 
 def tree(module: nn.Module, path: str = "") -> Node:

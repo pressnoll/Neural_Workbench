@@ -6,7 +6,7 @@ from time import perf_counter
 import torch
 from torch import nn
 
-from nwb.schema import Call, Node, Result, TensorInfo
+from neuratrace.schema import Call, Node, Result, TensorInfo
 
 from .broadcast import CandidateFilter
 from .errors import Location, diagnose
@@ -61,6 +61,8 @@ def trace(
     inputs: dict,
     watch: bool = False,
     locations: dict[int, Location] | None = None,
+    *,
+    args: tuple = (),
 ) -> float:
     assert result.root
     nodes = {n.id: n for n in flatten(result.root)}
@@ -105,7 +107,7 @@ def trace(
             cleanup.enter_context(CandidateFilter(result, filename))
         start = perf_counter()
         try:
-            model(**inputs)
+            model(*args, **inputs)
         except Exception as exc:  # noqa: BLE001 - preserve partial results from user code
             layer, node = (
                 (stack[-1][0], stack[-1][1]) if stack else (model, result.root)
