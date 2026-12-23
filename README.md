@@ -1,59 +1,72 @@
 # NeuraTrace
 
-NeuraTrace lets you inspect a PyTorch model in a browser and check a training batch before a long run. Follow tensor shapes through the layers, see which parameters receive gradients, and jump to the layer behind an error. The installed package includes the viewer and runs without Node.
+Inspect a PyTorch model in your browser. Follow tensor shapes through layers, locate a failed forward pass, and check whether your optimizer includes every trainable parameter.
 
-![GrainNet with a classifier omitted from the optimizer](https://raw.githubusercontent.com/pressnoll/Neural_Workbench/main/docs/preflight.png)
+![NeuraTrace highlights a classifier missing from the optimizer](https://raw.githubusercontent.com/pressnoll/Neural_Workbench/main/docs/preflight.png)
 
-## Quickstart
+## Install the preview
 
-Use a Python 3.10–3.13 virtual environment. Keep your existing compatible PyTorch build, or install the CPU build below. Run from the folder containing the downloaded 0.1.0 wheel.
+Use a Python 3.10–3.13 virtual environment with PyTorch installed. If you have the preview wheel, run this from its folder. The wheel includes the browser viewer.
 
 ```sh
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install ./neuratrace-0.1.0-py3-none-any.whl
-python -c "import torch, neuratrace as nt; nt.inspect(torch.nn.Linear(3, 2), torch.ones(1, 3))"
 ```
 
-Expect eight parameters and output shape [1, 2]. On a desktop, rerun the command from the same folder to update the open browser tab. Open the printed URL if needed. Each run replaces the saved report at `report.viewer_path`. Use `delivery="snapshot"` for separate offline copies. Use `browser=False` to skip saving and opening a report.
+<details>
+<summary>Building from a GitHub checkout</summary>
 
-## Check one training batch
+With Node 24 and pnpm 11.25.0 installed, run these commands from the repository root.
+
+```sh
+pnpm -C web install --frozen-lockfile
+pnpm -C web build
+python -m pip install .
+```
+
+</details>
+
+## Inspect a model
 
 ```python
 import torch
 import neuratrace as nt
 
 model = torch.nn.Linear(3, 2)
-optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+inputs = torch.ones(1, 3)
+report = nt.inspect(model, inputs)
+```
+
+The viewer should show **8 parameters** and an output shape of **[1, 2]**. Replace the example model and input with your own. Omit `inputs` to inspect the architecture without running a forward pass.
+
+On desktop, rerun from the same folder to update the open tab. If the browser doesn't open, follow the printed link. Each update replaces the offline report at `report.viewer_path`. Use `delivery="snapshot"` for separate copies or `browser=False` to skip saving and opening a report.
+
+## Check a training batch
+
+Continue with the model and input above.
+
+```python
 report = nt.validate(
-    model, inputs=torch.randn(4, 3), targets=torch.tensor([0, 1, 1, 0]),
-    loss_fn=torch.nn.CrossEntropyLoss(), optimizer=optimizer, dry_run=True,
+    model,
+    inputs=inputs,
+    targets=torch.tensor([1]),
+    loss_fn=torch.nn.CrossEntropyLoss(),
+    optimizer=torch.optim.Adam(model.parameters()),
+    dry_run=True,
 )
 ```
 
-Validation runs forward and backward on copies. The optional dry run also attempts a copied optimizer step. Review warnings even if the overall status is OK. A single batch cannot predict convergence.
+Open **Pre-training checks** to review loss, gradients and optimizer coverage. Select **Locate** to jump to an affected layer. Validation uses copies, so allow extra memory. `dry_run=True` also tests one optimizer step on the copy.
 
-## Inspect a file
+## Watch a Python file
 
-The source distribution includes the examples. Run from its extracted directory after installing the wheel.
+From the repository root, run the example below. Save changes to the model to refresh the viewer.
 
 ```sh
 neuratrace serve examples/mlp.py:build --open
 ```
 
-Supply a trusted Python file and a zero-argument factory returning a module. The live viewer uses the file's EXAMPLE_INPUT dictionary if available. Explicit inputs such as `--input "input:float32[2,10]"` replace it. Repeat the flag for multiple arguments. Use `neuratrace inspect examples/mlp.py:build --forward --json` for a single trace.
+For your own file, replace `examples/mlp.py:build` with the file path and the name of a zero-argument function that returns your model.
 
-## Privacy and limits
+**Privacy and safety** — Only inspect trusted code. Reports can include local paths, model details and error messages. Review them before sharing.
 
-There is no built-in telemetry. Python factories, imports, forward methods and hooks execute with your permissions. Only inspect trusted code. The local server listens on loopback. Reports may contain source paths, error messages and model details. Remove notebook reports before sharing. Hub configuration lookup can contact Hugging Face when requested.
-
-PyTorch only. The file runner uses meta tensors, so operations that depend on real values may fail. Module calls show execution order and nesting. They do not reconstruct arbitrary dataflow edges. Training checks require real samples and enough memory for copies.
-
-## Guides
-
-[Quickstart](docs/quickstart.md) · [Inputs](docs/input-contract.md) · [Python SDK and notebooks](docs/sdk.md) · [Limitations](docs/limitations.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
-
-## Roadmap
-
-The 0.1.0 candidate covers inspection, live file changes, standalone and notebook reports, and training diagnostics. Remaining validation includes hosted notebooks, broader hardware testing and release verification. See the [release checklist](docs/release.md) and [changelog](CHANGELOG.md).
-
-Apache-2.0. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.txt).
+[Python SDK and notebooks](docs/sdk.md) · [Input formats](docs/input-contract.md) · [Limitations](docs/limitations.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Apache 2.0 license](LICENSE)
