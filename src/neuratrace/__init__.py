@@ -1,8 +1,8 @@
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from .sdk import inspect, validate
 
-__all__ = ["__version__", "inspect", "validate", "profile"]
+__all__ = ["__version__", "inspect", "profile", "validate"]
 
 
 def profile(model, batches, loss_fn, optimizer=None, **options):

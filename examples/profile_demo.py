@@ -1,8 +1,10 @@
 """Run with the preview wheel installed. Synthetic inputs, no dataset downloads."""
-from pathlib import Path
 import shutil
+from pathlib import Path
+
 import torch
 from torch import nn
+
 import neuratrace as nt
 
 

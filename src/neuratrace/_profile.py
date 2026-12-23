@@ -10,8 +10,8 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from .runner.tree import tree
 from .runner.rolling import roll
+from .runner.tree import tree
 from .schema import BatchProfile, Measurement, Result
 from .validation import check_batch, finish
 
@@ -155,9 +155,12 @@ def profile(model, batches, loss_fn, optimizer=None, *, max_batches=5, dry_run=F
             original = {id(x) for x in (*model.modules(), *model.parameters(), *model.buffers())}
             if any(id(x) in original for x in (*copy.modules(), *copy.parameters(), *copy.buffers())) or (opt is not None and opt is optimizer):
                 raise ValueError("Training copy shares original objects")
-            if opt is not None and hasattr(opt, "param_groups"):
-                if any(id(p) in original for g in opt.param_groups for p in g["params"]):
-                    raise ValueError("Optimizer copy shares original parameters")
+            if (
+                opt is not None
+                and hasattr(opt, "param_groups")
+                and any(id(p) in original for g in opt.param_groups for p in g["params"])
+            ):
+                raise ValueError("Optimizer copy shares original parameters")
             for pair in islice(batches, max_batches):
                 inputs, targets = deepcopy(pair)
                 named = dict(inputs) if isinstance(inputs, Mapping) else {}

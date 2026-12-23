@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Correct Python lint issues that prevented the 0.2.0 package upload.
+
 ## 0.2.0
 
 - Switch between Architecture, 2D and 3D. Forward flow starts automatically unless reduced motion is enabled.
