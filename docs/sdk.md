@@ -115,3 +115,13 @@ The model, inputs, targets, loss and optimizer are deep-copied together to retai
 Use trusted, copyable objects. Functions can close over original tensors. Hooks, custom copy implementations, external state, device faults and side effects are outside the isolation guarantee. Closure-based optimizers, distributed wrappers, mixed-precision schedules and multiple optimizer loops are not reproduced. This is a one-batch diagnostic. It cannot predict training stability, accuracy, memory use on larger batches or generalization.
 
 Reports include a rounded scalar loss and may include parameter names and exception details. Set browser=False to avoid snapshot files. Clear shared notebook output before publication.
+
+## Viewing the same inspection
+
+The view picker switches the current report in place. **Architecture** lists modules with their inputs, outputs and parameter counts. **2D** maps parent and child modules. Its connectors represent nesting. **3D** shows recorded module calls in order, including repeated calls and containers. Drag to rotate, flick to orbit, press S to stop, Shift-drag to pan and scroll to zoom. Adjust Spacing to separate the stacks. Select a stack or numbered call to inspect its dimensions and parameters alongside the model. Escape returns to the full scene. The grids illustrate tensor shapes and do not show measured activations. Structure-only inspections use module order.
+
+Search and **Locate** share a layer selection across views. A module that did not run has no block in a recorded trace. The 2D hierarchy still includes it. The error inspector explains what failed. An optimizer that references tensors outside the model while missing current weights is consistent with replacing a layer after optimizer creation. A single batch cannot establish the actual edit history.
+
+In 3D, **Adaptive** starts with module groups, switches to layer types as you zoom in, then shows paths and first-output shapes. Click a **+** to expand a group and **−** to collapse it. Hover over a layer for a quick look or click to inspect. The tag menu also offers **Groups**, **Layer types**, **Tensor shapes** and **Off**. Labels that would overlap are hidden. The numbered strip remains available for precise selection.
+
+In 3D, flow starts automatically for traces with multiple calls unless reduced motion is enabled. See [Training profiles](profile.md) for multi-batch diagnostics.

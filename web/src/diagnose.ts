@@ -14,21 +14,21 @@ export function diagnose(e: LoaderError) {
   if (/^(SyntaxError|IndentationError|TabError)$/.test(e.type))
     return issue(
       e.type,
-      "Check this line and the preceding statement.",
+      "Python could not parse the file, so model execution never began.",
       [],
       "Python source",
     );
   if (/^(ModuleNotFoundError|ImportError)$/.test(e.type))
     return issue(
       "Import failed",
-      "Verify the module name and the Python environment used by the server.",
+      "Python could not load a dependency in the environment running the inspection.",
       [["Import", message.match(/'([^']+)'/)?.[1] ?? e.type]],
       "Environment",
     );
   if (/timeout/i.test(e.type))
     return issue(
       "Inspection timed out",
-      "Check the run duration and configured timeout.",
+      "The inspection exceeded its time limit before it could finish.",
       [],
       "Inspector",
     );
@@ -39,7 +39,7 @@ export function diagnose(e: LoaderError) {
   )
     return issue(
       "Operation unavailable",
-      "Check operation support on the current backend before changing the model.",
+      "The inspection backend could not execute this operation. It may still work on another backend.",
       [["Operation or limitation", message.split("\n")[0]]],
       "Backend or inspection limitation possible",
     );
@@ -50,7 +50,7 @@ export function diagnose(e: LoaderError) {
   )
     return issue(
       "Memory allocation failed",
-      "Review batch size and available device memory.",
+      "The operation requested more memory than the runtime could allocate.",
       message
         .split(/[\n.]\s+/)
         .filter((s) => /\d\s*[KMGT]?i?B/i.test(s))
@@ -63,7 +63,7 @@ export function diagnose(e: LoaderError) {
   if (m)
     return issue(
       "Input dimension mismatch",
-      "The final input dimension must equal in_features. Verify the upstream width and the intended classifier width before changing either.",
+      "Each input row needs one feature per column in the layer’s weight matrix. The incoming row has a different width.",
       [
         ["Received", m[2]],
         ["Expected", m[1]],
@@ -76,7 +76,7 @@ export function diagnose(e: LoaderError) {
   if (m)
     return issue(
       "Channel mismatch",
-      "Check channel order and the layer’s input channel count.",
+      "The input has a different number of channels from the number this layer was built to process.",
       [
         ["Received channels", m[2]],
         ["Expected channels", m[1]],
@@ -88,7 +88,7 @@ export function diagnose(e: LoaderError) {
   if (m)
     return issue(
       "Matrix dimensions",
-      "Check the two inner dimensions and transpose order.",
+      "Matrix multiplication pairs each column of the left matrix with a row of the right matrix. The two counts differ.",
       [
         ["Left", m[1] + " × " + m[2]],
         ["Right", m[3] + " × " + m[4]],
@@ -102,7 +102,7 @@ export function diagnose(e: LoaderError) {
     const dims = m[1].slice(1, -1).split(",").map(Number);
     return issue(
       "Invalid reshape",
-      "Check the element count and any inferred dimension.",
+      "Reshaping must preserve the number of elements. The requested dimensions cannot represent this input.",
       [
         ["Input elements", m[2]],
         ["Target shape", m[1]],
@@ -118,7 +118,7 @@ export function diagnose(e: LoaderError) {
   if (/same device|device mismatch|expected .*device/i.test(message))
     return issue(
       "Device placement",
-      "Compare input, buffer and parameter placement.",
+      "The operation requires tensors on a compatible device. Their current device placement conflicts.",
       [
         ...new Set(message.match(/\b(?:cpu|cuda|mps|meta|xpu)(?::\d+)?\b/gi)),
       ].map((d) => ["Reported device", d]),
@@ -126,7 +126,7 @@ export function diagnose(e: LoaderError) {
   if (/dtype|scalar type|type .*weight type/i.test(message))
     return issue(
       "Data types",
-      "Check input and weight types before casting.",
+      "The operation received incompatible numeric types for its inputs or weights.",
       [
         ...new Set(
           message.match(
@@ -137,8 +137,33 @@ export function diagnose(e: LoaderError) {
     );
   return issue(
     e.type,
-    "Review the original exception and the recorded calls.",
+    "The inspection stopped here. The recorded calls identify where it stopped, but the exception alone does not establish the cause.",
     [],
     "Origin unconfirmed",
   );
+}
+
+export function inputMismatch(type: string, config: string, actual?: number[]) {
+  if (!actual?.length) return;
+  const conv = type.match(/^Conv(?:Transpose)?([123])d$/);
+  const linear = type === "Linear";
+  if (!linear && !conv) return;
+  const rank = conv ? Number(conv[1]) : 0;
+  if (conv && actual.length !== rank + 1 && actual.length !== rank + 2) return;
+  const axis = linear ? actual.length - 1 : actual.length - rank - 1;
+  const value = linear
+    ? config.match(/in_features=(\d+)/)
+    : config.match(/^\s*(\d+),/);
+  if (!value) return;
+  const expected = actual.slice();
+  expected[axis] = Number(value[1]);
+  const delta = actual[axis] - expected[axis];
+  if (!delta) return;
+  return {
+    actual,
+    expected,
+    delta,
+    axis,
+    unit: linear ? "feature" : "channel",
+  };
 }

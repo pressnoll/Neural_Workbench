@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0 · Unreleased
+## 0.2.0
+
+- Switch between Architecture, 2D and 3D. Forward flow starts automatically unless reduced motion is enabled.
+- Inspect input mismatches, compare calls, and explore adaptive 3D labels.
+- Profile several batches on an isolated copy with nt.profile. Compare gradient norms, activation samples, weight updates, host timings and tensor sizes.
+
+## 0.1.0
 
 - Reuse a local browser tab across Python runs from the same working directory and retain the latest report offline.
 - Inspect PyTorch modules in memory with neuratrace.inspect or from a trusted file using the CLI.

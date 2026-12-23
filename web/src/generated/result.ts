@@ -5,10 +5,27 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+export type Loss = number | null;
+export type Path = string;
+export type Kind = string;
+export type Calls = number;
+export type Ms = number;
+export type OutputBytes = number;
+export type WeightBytes = number;
+export type Mean = number | null;
+export type Std = number | null;
+export type Zeros = number | null;
+export type Bins = number[];
+export type Grad = number | null;
+export type Update = number | null;
+export type Notes = string[];
+export type Rows = Measurement[];
 export type Stage = "Forward" | "Loss" | "Gradients" | "Optimizer" | "Step";
 export type Status = "pass" | "warning" | "error" | "skipped";
 export type Message = string;
 export type ModulePath = string | null;
+export type Findings = Check[];
+export type Profiles = BatchProfile[];
 export type Checks = Check[];
 export type SchemaVersion = string;
 export type Status1 = "ok" | "error";
@@ -23,7 +40,7 @@ export type Dtype = string;
 export type InShapes = TensorInfo[];
 export type OutShapes = TensorInfo[];
 export type Completed = boolean;
-export type Calls = Call[];
+export type Calls1 = Call[];
 export type InShapes1 = TensorInfo[];
 export type OutShapes1 = TensorInfo[];
 export type Id = string;
@@ -53,6 +70,7 @@ export type Line1 = number | null;
 export type Hint = string | null;
 
 export interface Result {
+  profiles?: Profiles;
   checks?: Checks;
   schema_version: SchemaVersion;
   status: Status1;
@@ -60,6 +78,26 @@ export interface Result {
   root: Node | null;
   warnings: Warnings;
   error: LoaderError | null;
+}
+export interface BatchProfile {
+  loss: Loss;
+  rows: Rows;
+  findings: Findings;
+}
+export interface Measurement {
+  path: Path;
+  kind: Kind;
+  calls: Calls;
+  ms: Ms;
+  output_bytes: OutputBytes;
+  weight_bytes: WeightBytes;
+  mean: Mean;
+  std: Std;
+  zeros: Zeros;
+  bins: Bins;
+  grad: Grad;
+  update: Update;
+  notes: Notes;
 }
 export interface Check {
   stage: Stage;
@@ -71,7 +109,7 @@ export interface Node {
   source?: Source | null;
   exec_index: ExecIndex;
   call_count: CallCount;
-  calls: Calls;
+  calls: Calls1;
   in_shapes: InShapes1;
   out_shapes: OutShapes1;
   id: Id;

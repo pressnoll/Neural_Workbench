@@ -1,0 +1,366 @@
+main.sceneMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 12px;
+  overflow: auto;
+  max-width: 1700px;
+}
+.sceneMain .head {
+  margin: 0;
+}
+.sceneMain .summary {
+  display: none;
+}
+.sceneMain h1 button {
+  font-size: 21px;
+  max-width: 24vw;
+}
+.sceneMain .viewPicker {
+  margin: 0;
+  align-self: center;
+}
+.sceneMain .tools {
+  justify-self: end;
+  max-width: 100%;
+  min-width: 0;
+}
+.sceneMain .tools .spacer {
+  display: none;
+}
+.sceneMain .search input {
+  min-width: 30px;
+  width: min(160px, 13vw);
+}
+.volumes {
+  --mint: #057561;
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  min-height: 410px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.dark .volumes {
+  --mint: #77ebcc;
+}
+.vTop,
+.vTools,
+.vLine,
+.vTrack,
+.vStats,
+.vFact,
+.vLine label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.vTop,
+.vFact,
+.volumeDetail .vLine {
+  justify-content: space-between;
+}
+.vTop {
+  padding: 2px 0;
+  color: var(--blue);
+  font-size: 14px;
+}
+.vDock,
+.vTools,
+.volumeDetail {
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--chrome) 90%, transparent);
+  box-shadow: 0 6px 24px #1027400c;
+}
+.vTools {
+  gap: 2px;
+  padding: 2px;
+}
+.vTools button {
+  padding: 6px;
+  color: var(--muted);
+}
+.vTools button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--ink);
+}
+.vStage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.vStage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+}
+.vStage canvas:active {
+  cursor: grabbing;
+}
+.vDock {
+  width: min(100%, 760px);
+  margin: 6px auto 0;
+  padding: 10px 14px;
+}
+.vStats {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 0.7fr;
+  gap: 16px;
+  font-size: 12px;
+}
+.vStats div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.vStats :is(small, strong) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.volumes small,
+.volumes label {
+  font-size: 11px;
+  color: var(--muted);
+}
+.vTrack {
+  position: relative;
+  overflow-x: auto;
+  gap: 4px;
+  scrollbar-width: thin;
+  padding: 8px 0;
+}
+.vTrack button {
+  font: 11px monospace;
+  padding: 5px 0;
+  flex: 1 0 29px;
+  border: 1px solid transparent;
+  background: var(--soft);
+  color: var(--muted);
+}
+.vTrack button[aria-pressed="true"],
+.vTrack button:hover {
+  color: var(--mint);
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--mint) 9%, transparent);
+}
+.vTrack button.vError,
+.vIssue {
+  color: var(--red);
+  border-color: currentColor;
+}
+.vLine button,
+.vLine select {
+  font-size: 12px;
+  padding: 6px 9px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.vHint {
+  margin-left: 8px;
+}
+.vLine label {
+  margin-left: auto;
+}
+.vLine input {
+  accent-color: var(--mint);
+  width: 90px;
+  padding: 0;
+}
+.volumeDetail {
+  position: absolute;
+  right: 2%;
+  inset-block: 4px;
+  width: 62%;
+  padding: 14px 20px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-top: 3px solid var(--mint);
+  background: var(--chrome);
+  animation: vFocus 0.2s ease-out;
+}
+@keyframes vFocus {
+  from {
+    opacity: 0.25;
+    transform: translateX(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .volumeDetail {
+    animation: none;
+  }
+}
+.volumeDetail h2 {
+  font-size: 20px;
+  margin: 4px 0 10px;
+  overflow-wrap: anywhere;
+}
+.vPlate {
+  padding: 7px;
+  background: var(--soft);
+  border-radius: 8px;
+  text-align: center;
+  color: var(--mint);
+}
+.vPlate svg {
+  width: 100%;
+  height: clamp(70px, 14vh, 135px);
+  display: block;
+}
+.volumeDetail p {
+  margin: 10px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.vFact {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.vFact code {
+  text-align: right;
+  color: var(--ink);
+}
+@container (max-width:620px) {
+  .vHint,
+  .vStats > div:nth-child(2),
+  .vStats > div:last-child {
+    display: none;
+  }
+  .vStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vLine label {
+    font-size: 0;
+  }
+  .vLine input {
+    width: 54px;
+  }
+  .vLine button,
+  .vLine select {
+    padding: 6px;
+  }
+  .volumeDetail {
+    padding: 8px;
+    width: 68%;
+    right: 0;
+  }
+  .volumeDetail .vLine,
+  .vFact {
+    flex-wrap: wrap;
+  }
+  .vDock {
+    padding: 8px;
+  }
+}
+@media (max-width: 800px) {
+  main.sceneMain {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .sceneMain .head {
+    grid-column: 1/-1;
+  }
+  .sceneMain h1 button {
+    max-width: 85vw;
+  }
+  .sceneMain .tools {
+    grid-column: 2;
+  }
+  .sceneMain .search input {
+    width: 100%;
+    min-width: 0;
+  }
+  .sceneMain .search {
+    padding: 0 5px;
+  }
+  .sceneMain .search:focus-within {
+    position: absolute;
+    z-index: 2;
+    right: 10px;
+    left: 10px;
+    background: var(--chrome);
+  }
+}
+@media (max-width: 420px) {
+  main.sceneMain {
+    display: flex;
+  }
+  .sceneMain .head {
+    align-self: flex-start;
+  }
+  .sceneMain .tools {
+    width: 100%;
+  }
+  .volumes {
+    flex: 1;
+    width: 100%;
+  }
+}
+.vDock .vLine select {
+  width: auto;
+  flex: none;
+  order: 0;
+}
+.vDock .vLine button {
+  flex: none;
+}
+.vDock .vLine {
+  flex-wrap: wrap;
+}
+.vLabelPicker {
+  position: relative;
+}
+.vOptions,
+.vTooltip {
+  position: absolute;
+  z-index: 4;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: var(--chrome);
+  color: var(--ink);
+  box-shadow: 0 10px 32px #08152924;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.vOptions {
+  right: -50px;
+  top: calc(100% + 6px);
+  display: grid;
+  gap: 3px;
+  width: 166px;
+}
+.vOptions strong {
+  padding: 5px;
+}
+.vOptions button {
+  justify-content: flex-start;
+}
+.vTooltip {
+  pointer-events: none;
+  width: min(232px, 97%);
+  display: grid;
+  gap: 6px;
+  max-height: min(168px, 98%);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.vTooltip strong {
+  color: var(--mint);
+  font-size: 14px;
+}
+.vTooltip div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.vTooltip small {
+  line-height: 1.4;
+  color: var(--muted);
+}

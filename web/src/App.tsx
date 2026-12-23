@@ -1,3 +1,10 @@
+import { Profile } from "./Profile";
+import {
+  ViewPicker,
+  MapView,
+  VolumeView,
+  type Mode,
+} from "./components/ModelViews";
 import { FirstInspection } from "./FirstInspection";
 import { Preflight } from "./Preflight";
 import { Diagnostics } from "./Diagnostics";
@@ -11,7 +18,6 @@ import {
   PanelRight,
   Moon,
   Sun,
-  ExternalLink,
   ChevronDown,
   ChevronUp,
   TriangleAlert,
@@ -87,21 +93,21 @@ export function App() {
           <>
             <span className="liveName">{snapshot?.name}</span>
             <div className="spacer" />
-            <span role="status" className="liveStatus">
-              {offline
-                ? "Reconnecting…"
-                : snapshot?.status === "ok"
-                  ? localReport
-                    ? "Snapshot"
-                    : "Live"
-                  : snapshot?.status === "running"
-                    ? "Inspecting…"
-                    : snapshot?.status === "timeout"
-                      ? "Timed out"
-                      : failed
-                        ? "Error"
-                        : "Connecting…"}
-            </span>
+            {!(localReport && snapshot?.status === "ok") && (
+              <span role="status" className="liveStatus">
+                {offline
+                  ? "Reconnecting…"
+                  : snapshot?.status === "ok"
+                    ? "Live"
+                    : snapshot?.status === "running"
+                      ? "Inspecting…"
+                      : snapshot?.status === "timeout"
+                        ? "Timed out"
+                        : failed
+                          ? "Error"
+                          : "Connecting…"}
+              </span>
+            )}
           </>
         ) : (
           <>
@@ -120,14 +126,6 @@ export function App() {
               ))}
             </select>
             <div className="spacer" />
-            <a
-              href="./prototype.html"
-              target="_blank"
-              rel="noreferrer"
-              title="Open v9 sample views"
-            >
-              Design demo <ExternalLink />
-            </a>
             <button className="open" onClick={() => input.current?.click()}>
               <FolderOpen />
               Open JSON
@@ -226,6 +224,7 @@ function Workspace({
     dispatch({ type: "load", result });
   }, [result]);
   const [panel, setPanel] = useState(() => window.innerWidth > 760);
+  const [mode, setMode] = useState<Mode>("Architecture");
   const [cursor, setCursor] = useState(0);
   const [jump, requestJump] = useState(0);
   const nodes = useMemo(() => (result.root ? all(result.root) : []), [result]);
@@ -258,10 +257,22 @@ function Workspace({
     setCursor(i);
     dispatch({ type: "select", id: hits[i].node.id });
   }
+  const viewProps = {
+    nodes,
+    result,
+    selected: s.selected,
+    jump,
+    pick: (id: string) => {
+      dispatch({ type: "locate", id });
+      setPanel(true);
+      requestJump((v) => v + 1);
+    },
+  };
   return (
     <>
       {!!result.checks?.length && (
         <Preflight
+          profiled={!!result.profiles?.length}
           checks={result.checks}
           locate={(id) => {
             dispatch({ type: "locate", id });
@@ -272,9 +283,12 @@ function Workspace({
       )}
       <div
         id="workspace"
-        className={(panel && root ? "withPanel" : "") + (stale ? " stale" : "")}
+        className={
+          (panel && root && mode !== "3D" ? "withPanel" : "") +
+          (stale ? " stale" : "")
+        }
       >
-        <main>
+        <main className={mode === "3D" ? "sceneMain" : undefined}>
           <div className="head">
             <div>
               <h1>
@@ -303,7 +317,7 @@ function Workspace({
               </div>
             )}
           </div>
-          {!panel && result.warnings.length > 0 && (
+          {mode !== "3D" && !panel && result.warnings.length > 0 && (
             <button className="warn" onClick={() => setPanel(true)}>
               <TriangleAlert />
               View {result.warnings.length} inspection warning(s)
@@ -311,7 +325,11 @@ function Workspace({
           )}
           {root && (
             <>
+              <ViewPicker mode={mode} set={setMode} />
               <div className="tools">
+                {!!result.profiles?.length && (
+                  <Profile data={result.profiles} locate={viewProps.pick} />
+                )}
                 <div className="search">
                   <Search />
                   <input
@@ -344,55 +362,71 @@ function Workspace({
                   )}
                 </div>
                 <div className="spacer" />
-                <button
-                  title="Expand all"
-                  aria-label="Expand all"
-                  onClick={() => dispatch({ type: "expand" })}
-                >
-                  <ChevronsUpDown />
-                  <span>Expand all</span>
-                </button>
-                <button
-                  title="Collapse all"
-                  aria-label="Collapse all"
-                  onClick={() => dispatch({ type: "collapse" })}
-                >
-                  <ChevronsDownUp />
-                  <span>Collapse all</span>
-                </button>
-                <button
-                  aria-label="Inspector"
-                  aria-pressed={panel}
-                  title="Inspector"
-                  onClick={() => setPanel(!panel)}
-                >
-                  <PanelRight />
-                </button>
+                {mode === "Architecture" && (
+                  <>
+                    {" "}
+                    <button
+                      title="Expand all"
+                      aria-label="Expand all"
+                      onClick={() => dispatch({ type: "expand" })}
+                    >
+                      <ChevronsUpDown />
+                      <span>Expand all</span>
+                    </button>
+                    <button
+                      title="Collapse all"
+                      aria-label="Collapse all"
+                      onClick={() => dispatch({ type: "collapse" })}
+                    >
+                      <ChevronsDownUp />
+                      <span>Collapse all</span>
+                    </button>
+                  </>
+                )}
+                {mode !== "3D" && (
+                  <button
+                    aria-label="Inspector"
+                    aria-pressed={panel}
+                    title="Inspector"
+                    onClick={() => setPanel(!panel)}
+                  >
+                    <PanelRight />
+                  </button>
+                )}
               </div>
-              <div className="cols">
-                <span>Layer</span>
-                <span>Input → Output</span>
-                <span>Parameters</span>
-              </div>
-              <Outline
-                rows={rows}
-                state={s}
-                focus={focus}
-                jump={jump}
-                send={(a) => {
-                  dispatch(a);
-                  if (a.type === "select") {
-                    const i = hits.findIndex((r) => r.node.id === a.id);
-                    if (i >= 0) setCursor(i);
-                    else if (s.query) find("");
-                    setPanel(true);
-                  }
-                }}
-              />
+              {mode === "2D" ? (
+                <MapView {...viewProps} />
+              ) : mode === "3D" ? (
+                <VolumeView {...viewProps} />
+              ) : (
+                <>
+                  {" "}
+                  <div className="cols">
+                    <span>Layer</span>
+                    <span>Input → Output</span>
+                    <span>Parameters</span>
+                  </div>
+                  <Outline
+                    rows={rows}
+                    state={s}
+                    focus={focus}
+                    jump={jump}
+                    send={(a) => {
+                      dispatch(a);
+                      if (a.type === "select") {
+                        const i = hits.findIndex((r) => r.node.id === a.id);
+                        if (i >= 0) setCursor(i);
+                        else if (s.query) find("");
+                        setPanel(true);
+                      }
+                    }}
+                  />
+                </>
+              )}
             </>
           )}
         </main>
-        {selected && panel && (
+        {selected && panel && mode !== "3D" && (
           <div className="panel">
             <button
               className="close"

@@ -24,6 +24,12 @@ export function Inspector({
   result: Result;
   editor?: string;
 }) {
+  const findings =
+    result.checks?.filter(
+      (c) =>
+        c.module_path === n.id &&
+        (c.status === "error" || c.status === "warning"),
+    ) ?? [];
   const total = result.root!.param_count;
   return (
     <aside aria-label="Inspector">
@@ -40,6 +46,16 @@ export function Inspector({
         </a>
       )}
       {n.extra_repr && <p>{n.extra_repr}</p>}
+      {findings.length > 0 && (
+        <section className="layerIssues">
+          <h3>What happened here</h3>
+          {findings.map((finding, i) => (
+            <p key={i}>
+              <strong>{finding.stage}</strong> · {finding.message}
+            </p>
+          ))}
+        </section>
+      )}
       {result.warnings.map((w, i) => (
         <p key={i} className="warn">
           {w.message}

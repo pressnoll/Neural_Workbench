@@ -22,10 +22,12 @@ const labels = {
 };
 
 export function Preflight({
+  profiled,
   checks,
   locate,
 }: {
   checks: Check[];
+  profiled?: boolean;
   locate: (path: string) => void;
 }) {
   const issues = checks.filter(
@@ -45,7 +47,7 @@ export function Preflight({
         <strong>Pre-training checks</strong>
         <span className="pfCount">
           {issues.length ? `${issues.length} to review` : "No issues found"} ·
-          One batch
+          {profiled ? "Final batch" : "One batch"}
         </span>
         <span className="pfStages">
           {groups.map(({ stage, status, Icon }) => (

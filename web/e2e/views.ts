@@ -35,6 +35,7 @@ test("inspect the repeated model and locate a failed layer", async ({
   await expect(inspector).toBeHidden();
   await page.getByRole("button", { name: "See details" }).click();
   await expect(inspector).toContainText("Input dimension mismatch");
+  await expect(inspector).toContainText("What went wrong");
   await expect(inspector).toContainText("Execution trace");
   await page.keyboard.press("Escape");
   await expect(inspector).toBeHidden();
@@ -180,3 +181,55 @@ for (const fails of [false, true]) {
     },
   );
 }
+
+test("shared model selection across architecture, 2D and 3D", async ({
+  page,
+}) => {
+  await load(page, "mini_gpt");
+  const mode = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await mode("2D");
+  await page.getByRole("searchbox").fill("blocks.1.ff.2");
+  const selected = page.locator('[data-path="blocks.1.ff.2"]');
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await mode("3D");
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  const canvas = page.locator(".volumes canvas");
+  const detail = page.getByLabel("Layer details");
+  const scene = page.locator(".volumes");
+  const rect = (await canvas.boundingBox())!;
+  await selected.click();
+  await expect(detail).toContainText("blocks.1.ff.2");
+  await expect(scene).toHaveAttribute("data-orbit", "true");
+  await page.keyboard.press("s");
+  await expect(scene).toHaveAttribute("data-orbit", "false");
+  await mode("Back to 3D ×");
+  await expect(detail).toBeHidden();
+  await mode("Reset camera");
+  const old = await canvas.screenshot();
+  await expect(
+    page.getByRole("button", { name: /^(Pause|Play flow)$/ }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel("Flow speed")).toBeVisible();
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(old))
+    .toBe(false);
+  await page.mouse.move(rect.x + 10, rect.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 130, rect.y + 40);
+  await page.mouse.up();
+  await expect(scene).toHaveAttribute("data-orbit", "true");
+  await page.keyboard.press("s");
+  expect((await canvas.screenshot()).equals(old)).toBe(false);
+  await mode("Layer labels");
+  await mode("Tensor shapes");
+  await expect(
+    page.getByRole("button", { name: "Layer labels" }),
+  ).toHaveAttribute("title", "Layer labels · Tensor shapes");
+  await mode("Inspect");
+  await page.keyboard.press("Escape");
+  await expect(detail).toBeHidden();
+  await mode("Architecture");
+  await expect(selected).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("aside")).toContainText("blocks.1.ff.2");
+});

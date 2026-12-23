@@ -8,7 +8,7 @@ import {
 import { editorLink } from "./live";
 import { all } from "./state/store";
 import type { Result, LoaderError, TensorInfo } from "./generated/result";
-import { diagnose } from "./diagnose";
+import { diagnose, inputMismatch } from "./diagnose";
 import "./diagnostics.css";
 type Run = {
   result: Result;
@@ -127,6 +127,21 @@ function Report({ run }: { run: Run }) {
   );
   const [index, set] = useState(target);
   const step = calls[index];
+  const failed = calls[target];
+  const diff =
+    failed &&
+    inputMismatch(
+      failed.n.class,
+      failed.n.extra_repr ?? "",
+      failed.c.in_shapes[0]?.shape,
+    );
+  const previous =
+    target > 0
+      ? calls
+          .slice(0, target)
+          .reduce((last, item, i) => (item.c.completed ? i : last), -1)
+      : -1;
+
   const active = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     active.current?.scrollIntoView({ block: "nearest" });
@@ -189,8 +204,47 @@ function Report({ run }: { run: Run }) {
             ))}
           </dl>
         )}
-        <h3>What to check</h3>
+        <h3>What went wrong</h3>
         <p>{d.check}</p>
+        {diff && (
+          <section className="dxStep dxCompare" aria-label="Input comparison">
+            <strong>
+              {failed.n.id || "root"} · {failed.n.class}
+            </strong>
+            <p>
+              Axis {diff.axis} has {Math.abs(diff.delta)}{" "}
+              {diff.delta > 0 ? "extra" : "missing"} {diff.unit}
+              {Math.abs(diff.delta) === 1 ? "" : "s"}.
+            </p>
+            {[diff.actual, diff.expected].map((dims, row) => (
+              <div key={row}>
+                <span>{row ? "Expected" : "Received"}</span>
+                {dims.map((dim, i) => (
+                  <code key={i} className={i === diff.axis ? "different" : ""}>
+                    {dim}
+                  </code>
+                ))}
+              </div>
+            ))}
+            <small>
+              Axes start at 0. Only the {diff.unit} count is compared.
+            </small>
+          </section>
+        )}
+        {previous >= 0 && (
+          <div className="dxJump">
+            <small>Call order · modules may be on different branches</small>
+            <button
+              aria-pressed={index === previous}
+              onClick={() => set(previous)}
+            >
+              Previous completed call · {calls[previous].n.id || "root"}
+            </button>
+            <button aria-pressed={index === target} onClick={() => set(target)}>
+              Failed call · {failed.n.id || "root"}
+            </button>
+          </div>
+        )}
         {step && (
           <div className="dxStep">
             <strong>

@@ -1,6 +1,6 @@
 [project]
 name="neuratrace"
-version="0.1.0"
+version="0.2.0"
 description="Inspect PyTorch modules and diagnose training batches in a local browser."
 readme="README.md"
 license="Apache-2.0"

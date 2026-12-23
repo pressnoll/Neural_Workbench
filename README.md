@@ -4,12 +4,12 @@ Inspect a PyTorch model in your browser. Follow tensor shapes through layers, lo
 
 ![NeuraTrace highlights a classifier missing from the optimizer](https://raw.githubusercontent.com/pressnoll/Neural_Workbench/main/docs/preflight.png)
 
-## Install the preview
+## Install
 
-Use a Python 3.10–3.13 virtual environment with PyTorch installed. If you have the preview wheel, run this from its folder. The wheel includes the browser viewer.
+Use a Python 3.10–3.13 virtual environment with PyTorch installed. The wheel includes the browser viewer.
 
 ```sh
-python -m pip install ./neuratrace-0.1.0-py3-none-any.whl
+python -m pip install --upgrade neuratrace
 ```
 
 <details>
@@ -56,6 +56,18 @@ report = nt.validate(
 ```
 
 Open **Pre-training checks** to review loss, gradients and optimizer coverage. Select **Locate** to jump to an affected layer. Validation uses copies, so allow extra memory. `dry_run=True` also tests one optimizer step on the copy.
+
+## Profile training
+
+In version 0.2.0, choose **3D** to see automatic flow through recorded calls. The speed selector adjusts the animation. Reduced motion disables automatic playback.
+
+```python
+report = nt.profile(
+    model, batches, loss_fn, optimizer, max_batches=5, dry_run=True
+)
+```
+
+Pass an iterable of (inputs, targets) pairs. Choose **Training profile** to compare gradients, activation samples and weight updates across trial batches. [Example](examples/profile_demo.py) · [Metrics and limitations](docs/profile.md)
 
 ## Watch a Python file
 

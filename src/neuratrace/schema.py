@@ -67,7 +67,30 @@ class Check(BaseModel):
     module_path: str | None = None
 
 
+class Measurement(BaseModel):
+    path: str
+    kind: str
+    calls: int = 0
+    ms: float = 0
+    output_bytes: int = 0
+    weight_bytes: int = 0
+    mean: float | None = None
+    std: float | None = None
+    zeros: float | None = None
+    bins: list[int] = []
+    grad: float | None = None
+    update: float | None = None
+    notes: list[str] = []
+
+
+class BatchProfile(BaseModel):
+    loss: float | None = None
+    rows: list[Measurement] = []
+    findings: list[Check] = []
+
+
 class Result(BaseModel):
+    profiles: list[BatchProfile] = []
     checks: list[Check] = []
     schema_version: str = "0.2"
     status: Literal["ok", "error"] = "ok"

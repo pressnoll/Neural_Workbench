@@ -193,3 +193,38 @@
     padding: 8px;
   }
 }
+.dxCompare > div,
+.dxJump {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.dxCompare span {
+  min-width: 82px;
+}
+.dxCompare code {
+  background: var(--chrome);
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.dxCompare .different {
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-weight: bold;
+}
+.dxCompare div + div .different {
+  color: var(--blue);
+}
+.dxJump small {
+  width: 100%;
+}
+.dxJump button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.dxJump button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

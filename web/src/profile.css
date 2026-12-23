@@ -1,0 +1,114 @@
+.profBtn {
+  background: var(--tint);
+  color: var(--blue);
+  margin-right: 6px;
+}
+.prof {
+  width: min(1280px, 96vw);
+}
+.prof section {
+  padding: 18px;
+}
+.prof .dxTop button {
+  margin-left: auto;
+}
+.profLoss,
+.profFilter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  overflow: auto;
+  padding-bottom: 12px;
+}
+.profLoss button {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  flex: none;
+  padding: 12px 16px;
+  background: var(--soft);
+  min-width: 134px;
+  border: 1px solid var(--rule);
+}
+.profLoss button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.profLoss i {
+  background: currentColor;
+  height: 3px;
+  border-radius: 5px;
+}
+.profFilter {
+  flex-wrap: wrap;
+}
+.profFilter input[type="search"] {
+  padding: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+}
+.profScroll {
+  overflow: auto;
+  max-height: 47vh;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.prof table {
+  border-collapse: collapse;
+  min-width: 100%;
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.prof th,
+.prof td {
+  padding: 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+}
+.prof th {
+  background: var(--soft);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.prof td:first-child,
+.prof th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--chrome);
+  text-align: left;
+}
+.prof th:first-child {
+  z-index: 3;
+}
+.prof td button {
+  display: grid;
+  justify-items: start;
+  color: var(--blue);
+  font-size: 12px;
+}
+.prof small {
+  color: var(--muted);
+}
+.prof td span {
+  display: block;
+  color: var(--red);
+}
+.profBins {
+  display: flex;
+  gap: 2px;
+  align-items: end;
+  height: 26px;
+  border-bottom: 1px solid var(--rule);
+}
+.profBins i {
+  width: 7px;
+  background: #279889;
+}
+.profBins i:nth-child(-n + 4) {
+  background: #6088bb;
+}

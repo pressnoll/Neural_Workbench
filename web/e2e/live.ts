@@ -7,11 +7,13 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { existsSync } from "node:fs";
 
-const python = process.env.NEURATRACE_TEST_PYTHON || resolve(
-  process.platform === "win32"
-    ? "../.venv/Scripts/python.exe"
-    : "../.venv/bin/python",
-);
+const python =
+  process.env.NEURATRACE_TEST_PYTHON ||
+  resolve(
+    process.platform === "win32"
+      ? "../.venv/Scripts/python.exe"
+      : "../.venv/bin/python",
+  );
 function median(values: number[]) {
   const v = values.slice().sort((a, b) => a - b);
   return (v[4] + v[5]) / 2;
@@ -182,7 +184,7 @@ with patch("webbrowser.open_new_tab", return_value=False):
     });
     await page.context().setOffline(true);
     await page.goto(ok);
-    await expect(page.locator(".liveStatus")).toHaveText("Snapshot");
+    await expect(page.locator(".liveStatus")).toHaveCount(0);
     await expect(page.locator('[data-path="0"]')).toBeVisible();
     await page.locator('[data-path="0"]').click();
     await page.getByLabel("Switch theme").click();
@@ -191,6 +193,10 @@ with patch("webbrowser.open_new_tab", return_value=False):
     await page.goto(error);
     await expect(page.locator(".liveStatus")).toHaveText("Error");
     await expect(page.locator('[data-path="0"]')).toBeVisible();
+    await page.getByText("See details").click();
+    await expect(page.getByLabel("Input comparison")).toContainText(
+      "1 missing feature",
+    );
     expect(requests).toEqual([]);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -236,6 +242,18 @@ with patch("webbrowser.open_new_tab", return_value=False):
       "aria-selected",
       "true",
     );
+    await expect(page.locator(".layerIssues")).toContainText(
+      "cannot update it",
+    );
+    await page.getByRole("button", { name: "2D", exact: true }).click();
+    await expect(page.locator(".layerTile[aria-pressed=true]")).toHaveAttribute(
+      "data-path",
+      "1",
+    );
+    await page.getByRole("button", { name: "3D", exact: true }).click();
+    await expect(
+      page.locator(".vTrack button[aria-pressed=true]"),
+    ).toHaveAttribute("data-path", "1");
     await page.goto(ok);
     await page.locator(".preflight summary").click();
     await expect(page.locator(".pfBody")).toContainText("Step · Passed");
@@ -249,12 +267,19 @@ with patch("webbrowser.open_new_tab", return_value=False):
   }
 });
 
-test("local workspace survives Python exits, fixes and tab closure", async ({ page, request }) => {
+test("local workspace survives Python exits, fixes and tab closure", async ({
+  page,
+  request,
+}) => {
   test.skip(!existsSync(python), "Requires installed package");
   test.setTimeout(180000);
   const dir = await mkdtemp(join(tmpdir(), "nt-workspace-"));
   const run = async (width: number) => {
-    const child = spawn(python, ["-c", `
+    const child = spawn(
+      python,
+      [
+        "-c",
+        `
 import webbrowser
 import torch, neuratrace as nt
 from neuratrace import workspace
@@ -266,10 +291,17 @@ else:
     m = torch.nn.Sequential(torch.nn.Linear(3,2), torch.nn.ReLU())
     r = nt.inspect(m,torch.ones(1,${width}),browser=True)
     print(r.viewer_url, len(opened))
-`], {cwd: dir, env: {...process.env, DISPLAY: ":1", NEURATRACE_WORKSPACE_DIR:dir}});
-    let out = "", err = "";
-    child.stdout.on("data", c => out += c);
-    child.stderr.on("data", c => err += c);
+`,
+      ],
+      {
+        cwd: dir,
+        env: { ...process.env, DISPLAY: ":1", NEURATRACE_WORKSPACE_DIR: dir },
+      },
+    );
+    let out = "",
+      err = "";
+    child.stdout.on("data", (c) => (out += c));
+    child.stderr.on("data", (c) => (err += c));
     expect((await once(child, "close"))[0], err).toBe(0);
     return out.trim().split(" ");
   };
@@ -277,13 +309,17 @@ else:
     const [url, opened] = await run(3);
     expect(opened).toBe("1");
     expect(url).toMatch(/^http:\/\/127\.0\.0\.1:/);
-    expect((await request.get(new URL("/wrong/",url).href)).status()).toBe(404);
+    expect((await request.get(new URL("/wrong/", url).href)).status()).toBe(
+      404,
+    );
     await page.goto(url);
     const status = page.locator(".liveStatus");
     await expect(status).toHaveText("Live");
     await page.getByLabel("Switch theme").click();
+    await page.getByRole("button", { name: "3D", exact: true }).click();
     expect(await run(4)).toEqual([url, "0"]);
     await expect(status).toHaveText("Error");
+    await expect(page.locator(".volumes")).toBeVisible();
     expect(await run(3)).toEqual([url, "0"]);
     await expect(status).toHaveText("Live");
     await expect(page.locator(".app.dark")).toBeVisible();
@@ -291,6 +327,6 @@ else:
     expect(await run(3)).toEqual([url, "1"]);
   } finally {
     await run(0);
-    await rm(dir,{recursive:true,force:true});
+    await rm(dir, { recursive: true, force: true });
   }
 });

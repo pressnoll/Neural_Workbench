@@ -1,5 +1,45 @@
 {
   "$defs": {
+    "BatchProfile": {
+      "properties": {
+        "loss": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Loss"
+        },
+        "rows": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Measurement"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "title": "BatchProfile",
+      "type": "object",
+      "required": [
+        "loss",
+        "rows",
+        "findings"
+      ],
+      "additionalProperties": false
+    },
     "Call": {
       "properties": {
         "exec_index": {
@@ -155,6 +195,132 @@
         "hint"
       ],
       "title": "LoaderError",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "Measurement": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "calls": {
+          "default": 0,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "ms": {
+          "default": 0,
+          "title": "Ms",
+          "type": "number"
+        },
+        "output_bytes": {
+          "default": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "weight_bytes": {
+          "default": 0,
+          "title": "Weight Bytes",
+          "type": "integer"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean"
+        },
+        "std": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Std"
+        },
+        "zeros": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zeros"
+        },
+        "bins": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Bins",
+          "type": "array"
+        },
+        "grad": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grad"
+        },
+        "update": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Update"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "calls",
+        "ms",
+        "output_bytes",
+        "weight_bytes",
+        "mean",
+        "std",
+        "zeros",
+        "bins",
+        "grad",
+        "update",
+        "notes"
+      ],
+      "title": "Measurement",
       "type": "object",
       "additionalProperties": false
     },
@@ -378,6 +544,14 @@
     }
   },
   "properties": {
+    "profiles": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/BatchProfile"
+      },
+      "title": "Profiles",
+      "type": "array"
+    },
     "checks": {
       "default": [],
       "items": {

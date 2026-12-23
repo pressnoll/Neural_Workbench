@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { diagnose } from "./diagnose";
+import { diagnose, inputMismatch } from "./diagnose";
 const examples = [
   ["SyntaxError", "invalid syntax", "SyntaxError"],
   ["ModuleNotFoundError", "No module named 'abc'", "Import failed"],
@@ -61,3 +61,16 @@ it("keeps ambiguous errors unassigned", () =>
       hint: null,
     }).origin,
   ).toBe("Origin unconfirmed"));
+it("compares feature and channel axes only when known", () => {
+  expect(inputMismatch("Linear", "in_features=128", [4, 64])).toMatchObject({
+    axis: 1,
+    delta: -64,
+  });
+  expect(
+    inputMismatch("Conv2d", "3, 8, kernel_size=(3, 3)", [2, 4, 32, 32]),
+  ).toMatchObject({ axis: 1, delta: 1 });
+  expect(inputMismatch("Conv2d", "3, 8", [4, 32, 32])?.axis).toBe(0);
+  expect(inputMismatch("Conv2d", "3, 8", [4, 32])).toBeUndefined();
+  expect(inputMismatch("Linear", "in_features=64", [4, 64])).toBeUndefined();
+  expect(inputMismatch("Custom", "", [2])).toBeUndefined();
+});

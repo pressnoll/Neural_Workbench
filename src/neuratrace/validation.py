@@ -26,7 +26,7 @@ def finish(result: Result) -> None:
         )
     for stage in STAGES:
         if not any(c.stage == stage for c in result.checks):
-            record(result, stage, "skipped", "Blocked by an earlier check.")
+            record(result, stage, "skipped", "This stage did not run because an earlier check failed.")
     result.checks.sort(key=lambda c: STAGES.index(c.stage))
     failure = next((c for c in result.checks if c.status == "error"), None)
     if failure:
@@ -47,11 +47,16 @@ def optimizer_checks(result, params, optimizer):
     ids = Counter(id(p) for group in groups for p in group["params"])
     foreign = set(ids) - {id(p) for p in params.values()}
     if foreign:
+        missing = any(p.requires_grad and not ids[id(p)] for p in params.values())
         record(
             result,
             "Optimizer",
             "error",
-            f"{len(foreign)} parameter(s) belong outside this model. Check the optimizer binding.",
+            f"{len(foreign)} parameter(s) belong outside this model. "
+            + (
+                "The optimizer tracks different tensors from the current model. This can happen when a layer is replaced after the optimizer was created."
+                if missing else "These tensors are in the optimizer but are not registered on the current model."
+            ),
         )
     for name, p in params.items():
         path = name.rpartition(".")[0]
@@ -60,7 +65,7 @@ def optimizer_checks(result, params, optimizer):
                 result,
                 "Optimizer",
                 "error",
-                f"{name} is trainable but absent from the optimizer. Add it or freeze it.",
+                f"{name} is trainable but absent from the optimizer. This optimizer cannot update it, even if backward computes a gradient.",
                 path,
             )
         if ids[id(p)] > 1:
@@ -68,7 +73,7 @@ def optimizer_checks(result, params, optimizer):
                 result,
                 "Optimizer",
                 "error",
-                f"{name} occurs more than once. Remove duplicate entries.",
+                f"{name} occurs more than once. One step can update the same parameter multiple times.",
                 path,
             )
     for i, g in enumerate(groups):
@@ -86,7 +91,7 @@ def optimizer_checks(result, params, optimizer):
                     result,
                     "Optimizer",
                     "warning",
-                    f"Group {i} has zero learning rate. Check the schedule.",
+                    f"Group {i} has zero learning rate. This group has no learning-rate-driven update at its current rate.",
                 )
     if not result.checks:
         record(
@@ -98,7 +103,7 @@ def optimizer_checks(result, params, optimizer):
 
 
 def check_batch(
-    model, result: Result, args, named, targets, loss_fn, optimizer, dry_run
+    model, result: Result, args, named, targets, loss_fn, optimizer, dry_run, monitor=None
 ) -> None:
     params = dict(model.named_parameters())
     trainable = {n: p for n, p in params.items() if p.requires_grad}
@@ -110,7 +115,7 @@ def check_batch(
                 result,
                 "Step",
                 "skipped",
-                "Set dry_run=True with an optimizer to test an update.",
+                "No trial update was requested.",
             )
         stage = "Forward"
         model.zero_grad(set_to_none=True)
@@ -130,7 +135,7 @@ def check_batch(
                 result,
                 stage,
                 "error",
-                "Model output contains NaN or infinity. Check input scaling and numerical operations.",
+                "Model output contains NaN or infinity. At least one prediction is not a finite number, so the loss was not evaluated.",
             )
             return
         record(result, stage, "pass", "Training forward completed on this batch.")
@@ -152,7 +157,7 @@ def check_batch(
                     result,
                     stage,
                     "error",
-                    f"Class index outside 0–{classes - 1}. Check label encoding and the classifier width.",
+                    f"Class index {targets[invalid].flatten()[0].item()} is outside 0–{classes - 1}. The model produces {classes} class scores per example.",
                 )
                 return
         if (
@@ -165,7 +170,7 @@ def check_batch(
                 result,
                 stage,
                 "error",
-                f"Output {list(prediction.shape)} and target {list(targets.shape)} differ. Match their shapes to avoid broadcasting.",
+                f"Output {list(prediction.shape)} and target {list(targets.shape)} differ. Broadcasting could compare each prediction with multiple targets instead of its paired target.",
             )
             return
         with warnings.catch_warnings(record=True) as notes:
@@ -182,7 +187,7 @@ def check_batch(
                 result,
                 stage,
                 "error",
-                "Return one real scalar loss. Reduce per-example losses before backward.",
+                f"This check needs a single floating-point loss for backward. The loss function returned {list(loss.shape) if isinstance(loss, torch.Tensor) else type(loss).__name__} ({getattr(loss, 'dtype', 'no tensor dtype')}).",
             )
             return
         if not torch.isfinite(loss):
@@ -190,9 +195,11 @@ def check_batch(
                 result,
                 stage,
                 "error",
-                "Loss is NaN or infinite. Check targets, scaling and the loss domain.",
+                "Loss is NaN or infinite. The loss cannot measure a finite error for this batch, so backward was skipped.",
             )
             return
+        if monitor is not None:
+            monitor.batch.loss = float(loss.item())
         if not notes:
             record(result, stage, "pass", f"Finite scalar loss · {loss.item():.6g}")
         stage = "Gradients"
@@ -203,7 +210,7 @@ def check_batch(
                 "error",
                 "No trainable parameters."
                 if not trainable
-                else "Loss is detached. Check detach(), no_grad() and tensor conversions.",
+                else "The loss is detached and has no gradient history. Backward cannot trace it to the trainable weights.",
             )
             return
         loss.backward(inputs=tuple(trainable.values()))
@@ -216,7 +223,7 @@ def check_batch(
                     result,
                     stage,
                     "warning",
-                    f"{name} received no gradient. Check unused branches and detached tensors.",
+                    f"{name} received no gradient. The loss did not reach this parameter on this batch. This can happen when a branch is inactive.",
                     path,
                 )
                 continue
@@ -228,7 +235,7 @@ def check_batch(
                     result,
                     stage,
                     "error",
-                    f"{name} has NaN or infinite gradients. Check unstable operations.",
+                    f"{name} has NaN or infinite gradients. The gradient has no finite update direction for at least one element.",
                     path,
                 )
             elif not torch.count_nonzero(grad):
@@ -236,7 +243,7 @@ def check_batch(
                     result,
                     stage,
                     "warning",
-                    f"{name} has an all-zero gradient on this batch. Try another batch.",
+                    f"{name} has an all-zero gradient on this batch. Backward reached the parameter but the loss supplied no gradient signal for it.",
                     path,
                 )
         if not reached:
@@ -256,14 +263,18 @@ def check_batch(
         if not dry_run or any(c.status == "error" for c in result.checks):
             return
         stage = "Step"
+        if monitor is not None:
+            monitor.before_step(trainable)
         optimizer.step()
+        if monitor is not None:
+            monitor.after_step(trainable)
         for name, p in trainable.items():
             if not torch.isfinite(p).all():
                 record(
                     result,
                     stage,
                     "error",
-                    f"{name} became non-finite. Check the learning rate and optimizer state.",
+                    f"{name} became non-finite. The copied update produced NaN or infinity in the weights.",
                     name.rpartition(".")[0],
                 )
         if not any(c.stage == stage for c in result.checks):

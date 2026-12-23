@@ -1,0 +1,111 @@
+.viewPicker,
+.mapBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.viewPicker {
+  align-self: flex-start;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 10px;
+  margin-bottom: 9px;
+}
+.viewPicker button,
+.mapBar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.viewPicker button[aria-pressed="true"] {
+  background: var(--chrome);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #18263720;
+}
+.mapBar {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mapBar span {
+  margin-right: auto;
+}
+.mapBar button {
+  min-width: 32px;
+  padding: 5px;
+  height: 30px;
+  background: var(--soft);
+}
+.mapBar svg {
+  width: 16px;
+}
+.mapBar button:disabled {
+  opacity: 0.35;
+}
+.layerMap {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: radial-gradient(var(--rule) 1px, transparent 1px) 0 0/18px 18px;
+}
+.layerTile {
+  position: absolute;
+  width: 176px;
+  height: 64px;
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-left: 4px solid;
+  border-radius: 10px;
+  background: var(--chrome);
+  color: var(--ink);
+  box-shadow: 0 3px 9px #1938590c;
+  font-size: 13px;
+}
+.layerTile strong,
+.layerTile small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.layerTile small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.layerTile:hover,
+.layerTile[aria-pressed="true"] {
+  background: var(--tint);
+  outline: 2px solid var(--blue);
+}
+@media (max-width: 540px) {
+  .viewPicker button {
+    padding: 6px 9px;
+  }
+  .mapBar {
+    font-size: 11px;
+  }
+  .mapBar button {
+    min-width: 26px;
+  }
+}
+.layerMap:not(.volumes) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.layerIssues {
+  border-left: 3px solid var(--blue);
+  padding: 0 12px;
+  overflow-wrap: anywhere;
+}

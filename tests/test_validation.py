@@ -130,3 +130,17 @@ def test_nonfinite_forward():
     r = nt.validate(m, torch.full((2, 2), float("nan")), None, lambda z, y: z.sum())
     assert states(r, "Forward") == ["error"]
     assert nt.inspect(m).checks == []
+
+
+def test_replaced_head_explains_binding_without_assuming_history():
+    model = nn.Sequential(nn.Linear(3, 4), nn.Linear(4, 5))
+    optimizer = torch.optim.AdamW(model.parameters())
+    model[1] = nn.Linear(4, 2)
+    batch = (model, torch.ones(2, 3), torch.tensor([0, 1]), nn.CrossEntropyLoss())
+    report = nt.validate(*batch, optimizer, dry_run=True, browser=False)
+    messages = [c.message for c in report.checks if c.stage == "Optimizer"]
+    assert "can happen when a layer is replaced" in messages[0]
+    assert "cannot update it" in messages[1]
+    assert report.error.module_path is None
+    fixed = nt.validate(*batch, torch.optim.AdamW(model.parameters()), browser=False)
+    assert fixed.status == "ok"
