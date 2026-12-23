@@ -93,5 +93,5 @@ class Result(BaseModel):
 
     @property
     def viewer_url(self) -> str | None:
-        """Local file URL or notebook proxy path, excluded from inspection JSON."""
+        """Workspace URL, file URL or notebook proxy path, excluded from inspection JSON."""
         return self._viewer_url

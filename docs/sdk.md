@@ -18,11 +18,15 @@ else:
 payload = report.model_dump_json(by_alias=True)
 ```
 
-The API returns the existing schema 0.2 Result. Without inputs, it reads metadata and skips forward. For multiple arguments use inputs=(x, y), inputs={"x": x, "y": y}, or inputs=x, kwargs={"y": y}. Use inputs=() for a zero-argument forward. A failed forward can retain partial calls and a module path. Invalid model types raise TypeError. The SDK opens a local HTML snapshot and starts no server.
+The API returns the existing schema 0.2 Result. Without inputs, it reads metadata and skips forward. For multiple arguments use inputs=(x, y), inputs={"x": x, "y": y}, or inputs=x, kwargs={"y": y}. Use inputs=() for a zero-argument forward. A failed forward can retain partial calls and a module path. Invalid model types raise TypeError.
 
 ## Local browser behavior
 
-The SDK attempts a new default-browser tab and writes the local file URL to standard error. Headless Linux sessions without a display or browser handler receive the link only. Open the URL on the same computer. If the viewer bundle is missing, the SDK still returns the inspection and reports build instructions. The file remains usable after Python exits. Each inspection creates a separate temporary file. Old snapshots do not update. The opening scanner runs briefly unless reduced motion is selected.
+On a desktop, the first inspection starts a loopback viewer and asks the default browser to open it. Run `nt.inspect` or `nt.validate` again from the same working directory to update that tab, even from a new Python process. A failed run shows its own diagnostics. A successful rerun replaces them. Different working directories have independent viewers.
+
+If the tab closes, the next inspection opens another. The viewer exits after five minutes without a connected tab. The printed URL works while the viewer runs. Keep it private because anyone with local access and the URL can read the report. The HTML at `report.viewer_path` works offline after shutdown. Each run overwrites that folder's latest report under `~/.cache/neuratrace/<folder hash>/latest.html`. Set `NEURATRACE_WORKSPACE_DIR` to change the cache root. Delete the file to clear the saved report.
+
+Use `delivery="snapshot"` for an independent temporary HTML file per call. Headless Linux sessions without a display or browser handler receive a file link. Startup failures also fall back to a snapshot. Notebook auto-detection keeps its existing delivery behavior. Use `delivery="local"` to select the desktop workflow on a local notebook kernel.
 
 Use `browser=False` for batch jobs and sensitive models. To disable delivery by default set `NEURATRACE_OPEN_BROWSER=0`. Explicit `browser=True` overrides it. The link is available as `report.viewer_url` and omitted from JSON. It is None when no file is created.
 

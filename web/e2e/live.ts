@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { existsSync } from "node:fs";
 
-const python = resolve(
+const python = process.env.NEURATRACE_TEST_PYTHON || resolve(
   process.platform === "win32"
     ? "../.venv/Scripts/python.exe"
     : "../.venv/bin/python",
@@ -165,7 +165,7 @@ tempfile.tempdir = sys.argv[1]
 model = torch.nn.Sequential(torch.nn.Linear(3, 7), torch.nn.ReLU())
 with patch("webbrowser.open_new_tab", return_value=False):
     for width in (3, 2):
-        print(nt.inspect(model, torch.zeros(2, width), browser=True).viewer_url)
+        print(nt.inspect(model, torch.zeros(2, width), browser=True, delivery="snapshot").viewer_url)
 `;
     const child = spawn(python, ["-c", script, dir], {
       stdio: ["ignore", "pipe", "inherit"],
@@ -213,7 +213,7 @@ m = torch.nn.Sequential(torch.nn.Linear(3, 4), torch.nn.Linear(4, 2, bias=False)
 with patch("webbrowser.open_new_tab", return_value=False):
     for params in (m[0].parameters(), m.parameters()):
         opt = torch.optim.SGD(params, lr=0.1)
-        r = nt.validate(m,torch.ones(2,3),torch.tensor([0,0]),torch.nn.CrossEntropyLoss(),opt,dry_run=True,browser=True,delivery="local")
+        r = nt.validate(m,torch.ones(2,3),torch.tensor([0,0]),torch.nn.CrossEntropyLoss(),opt,dry_run=True,browser=True,delivery="snapshot")
         print(r.viewer_url)
 `;
     const child = spawn(python, ["-c", script, dir], {
@@ -246,5 +246,51 @@ with patch("webbrowser.open_new_tab", return_value=False):
     ).toBeLessThanOrEqual(390);
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("local workspace survives Python exits, fixes and tab closure", async ({ page, request }) => {
+  test.skip(!existsSync(python), "Requires installed package");
+  test.setTimeout(180000);
+  const dir = await mkdtemp(join(tmpdir(), "nt-workspace-"));
+  const run = async (width: number) => {
+    const child = spawn(python, ["-c", `
+import webbrowser
+import torch, neuratrace as nt
+from neuratrace import workspace
+if ${width} == 0:
+    workspace.command(workspace.directory(), "stop")
+else:
+    opened = []
+    webbrowser.open_new_tab = lambda url: opened.append(url) or True
+    m = torch.nn.Sequential(torch.nn.Linear(3,2), torch.nn.ReLU())
+    r = nt.inspect(m,torch.ones(1,${width}),browser=True)
+    print(r.viewer_url, len(opened))
+`], {cwd: dir, env: {...process.env, DISPLAY: ":1", NEURATRACE_WORKSPACE_DIR:dir}});
+    let out = "", err = "";
+    child.stdout.on("data", c => out += c);
+    child.stderr.on("data", c => err += c);
+    expect((await once(child, "close"))[0], err).toBe(0);
+    return out.trim().split(" ");
+  };
+  try {
+    const [url, opened] = await run(3);
+    expect(opened).toBe("1");
+    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:/);
+    expect((await request.get(new URL("/wrong/",url).href)).status()).toBe(404);
+    await page.goto(url);
+    const status = page.locator(".liveStatus");
+    await expect(status).toHaveText("Live");
+    await page.getByLabel("Switch theme").click();
+    expect(await run(4)).toEqual([url, "0"]);
+    await expect(status).toHaveText("Error");
+    expect(await run(3)).toEqual([url, "0"]);
+    await expect(status).toHaveText("Live");
+    await expect(page.locator(".app.dark")).toBeVisible();
+    await page.close();
+    expect(await run(3)).toEqual([url, "1"]);
+  } finally {
+    await run(0);
+    await rm(dir,{recursive:true,force:true});
   }
 });

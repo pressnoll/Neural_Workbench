@@ -12,7 +12,7 @@ classifiers=[
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 requires-python=">=3.10"
-dependencies=["torch>=2.3","fastapi","uvicorn","websockets>=13","watchfiles","pydantic>=2","numpy"]
+dependencies=["torch>=2.3","fastapi","filelock","uvicorn","websockets>=13","watchfiles","pydantic>=2","numpy"]
 [project.urls]
 Repository="https://github.com/pressnoll/Neural_Workbench"
 Documentation="https://github.com/pressnoll/Neural_Workbench/blob/main/docs/quickstart.md"

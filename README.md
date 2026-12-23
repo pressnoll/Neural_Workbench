@@ -14,7 +14,7 @@ python -m pip install ./neuratrace-0.1.0-py3-none-any.whl
 python -c "import torch, neuratrace as nt; nt.inspect(torch.nn.Linear(3, 2), torch.ones(1, 3))"
 ```
 
-Expect eight parameters and output shape [1, 2]. Open the printed file URL if a browser does not start. Use `browser=False` to skip saving and opening a report.
+Expect eight parameters and output shape [1, 2]. On a desktop, rerun the command from the same folder to update the open browser tab. Open the printed URL if needed. Each run replaces the saved report at `report.viewer_path`. Use `delivery="snapshot"` for separate offline copies. Use `browser=False` to skip saving and opening a report.
 
 ## Check one training batch
 

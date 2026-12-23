@@ -14,7 +14,7 @@ from typing import Literal
 
 from .schema import Result
 
-Delivery = Literal["auto", "local", "jupyter", "kaggle", "colab"]
+Delivery = Literal["auto", "local", "snapshot", "jupyter", "kaggle", "colab"]
 KAGGLE = Path("/kaggle/working")
 
 

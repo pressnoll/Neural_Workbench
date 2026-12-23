@@ -34,9 +34,13 @@ export function useLive() {
       timer: number,
       stopped = false;
     function connect() {
-      socket = new WebSocket("ws://" + window.location.host + "/ws");
+      const workspace = document.querySelector("meta[name=neuratrace-workspace]");
+      const base = workspace ? window.location.pathname : "/";
+      socket = new WebSocket("ws://" + window.location.host + base + "ws");
       socket.onmessage = (e) => {
-        set(JSON.parse(e.data));
+        const update: Snapshot = JSON.parse(e.data);
+        if (workspace) document.title = update.name + " · NeuraTrace";
+        set(update);
         disconnected(false);
       };
       socket.onclose = () => {

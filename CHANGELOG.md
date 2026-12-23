@@ -2,6 +2,7 @@
 
 ## 0.1.0 · Unreleased
 
+- Reuse a local browser tab across Python runs from the same working directory and retain the latest report offline.
 - Inspect PyTorch modules in memory with neuratrace.inspect or from a trusted file using the CLI.
 - View nested layers, repeated modules, parameter counts, tensor shapes and partial failure traces in an offline or live browser workspace.
 - Deliver snapshots through local Python, notebook files and optional Jupyter Server Proxy links.

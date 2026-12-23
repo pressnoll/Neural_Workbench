@@ -41,8 +41,32 @@ def show(result: Result, name: str, delivery: notebook.Delivery = "auto") -> Non
 
     try:
         html = template.replace("__NT_REPORT__", payload)
+        if target == "local" and (
+            not sys.platform.startswith("linux")
+            or any(os.getenv(key) for key in ("DISPLAY", "WAYLAND_DISPLAY", "BROWSER"))
+        ):
+            try:
+                from . import workspace
+
+                path, url, launch = workspace.publish(html)
+                result._viewer_path = str(path)
+                result._viewer_url = url
+                print(f"Open NeuraTrace: {url}", file=sys.stderr)
+                if launch:
+                    try:
+                        opened = webbrowser.open_new_tab(url)
+                    except Exception:  # noqa: BLE001 - browser handlers vary
+                        opened = False
+                    if not opened:
+                        workspace.command(path.parent, "release")
+                return
+            except Exception as exc:  # noqa: BLE001 - preserve offline delivery
+                print(
+                    f"NeuraTrace workspace unavailable ({exc}), using snapshot.",
+                    file=sys.stderr,
+                )
         with tempfile.NamedTemporaryFile(
-            dir=notebook.directory(target),
+            dir=notebook.directory("local" if target == "snapshot" else target),
             mode="w",
             encoding="utf-8",
             prefix="neuratrace-",
@@ -58,7 +82,7 @@ def show(result: Result, name: str, delivery: notebook.Delivery = "auto") -> Non
                 raise
         path = Path(output.name).resolve()
         result._viewer_path = str(path)
-        if target != "local":
+        if target not in ("local", "snapshot"):
             notebook.deliver(result, target, path)
             return
         url = path.as_uri()

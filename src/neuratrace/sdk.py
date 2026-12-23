@@ -27,7 +27,7 @@ def inspect(
     A tuple supplies positional arguments and a mapping supplies named ones.
     Wrap a single dictionary or tuple argument in a one-element tuple.
     Pass inputs=() to run a zero-argument forward.
-    Delivery defaults to auto. Use local, jupyter, colab or kaggle to override.
+    Delivery defaults to auto. Use local, snapshot, jupyter, colab or kaggle to override.
     Set browser=False to skip both snapshot creation and browser launch.
     """
     return _run(model, inputs, kwargs, warn_broadcast, browser, delivery, None)
@@ -57,7 +57,7 @@ def validate(
 
 
 def _run(model, inputs, kwargs, warn_broadcast, browser, delivery, plan) -> Result:
-    if delivery not in ("auto", "local", "jupyter", "kaggle", "colab"):
+    if delivery not in ("auto", "local", "snapshot", "jupyter", "kaggle", "colab"):
         raise ValueError("Unknown NeuraTrace delivery mode")
     result = _inspect(model, inputs, kwargs, warn_broadcast, plan)
     if plan is not None:
