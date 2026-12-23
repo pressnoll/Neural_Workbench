@@ -1,0 +1,78 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Match tag and package metadata
+        run: |
+          python - <<'PY'
+          import os, pathlib, tomllib
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]
+          assert os.environ["GITHUB_REF_NAME"] == "v" + project["version"]
+          PY
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+  test-index:
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+  verify-index:
+    needs: test-index
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v5
+        with:
+          name: distributions
+          path: dist/
+      - name: Compare the TestPyPI wheel and run it
+        run: |
+          python -m venv "$RUNNER_TEMP/test-index"
+          source "$RUNNER_TEMP/test-index/bin/activate"
+          for attempt in {1..10}; do
+            python -m pip download --no-cache-dir --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ "neuratrace==${GITHUB_REF_NAME#v}" -d downloaded && break
+            sleep 15
+          done
+          cmp dist/*.whl downloaded/*.whl
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install downloaded/*.whl
+          python -m pip check
+          python scripts/smoke_release.py
+  production:
+    needs: verify-index
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

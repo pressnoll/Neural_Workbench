@@ -7,7 +7,7 @@ def load(name: str) -> nn.Module:
         from transformers import AutoConfig, AutoModel, AutoModelForCausalLM
     except ImportError as exc:
         raise ImportError(
-            "Install the optional HF dependencies with uv sync --extra hf"
+            "Install the optional dependencies with python -m pip install 'neuratrace[hf]'"
         ) from exc
     config = AutoConfig.from_pretrained(name, trust_remote_code=False)
     causal = any(

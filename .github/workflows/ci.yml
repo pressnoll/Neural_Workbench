@@ -1,5 +1,9 @@
 name: Checks
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -9,8 +13,10 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python: ["3.10","3.11","3.12"]
+        python: ["3.10","3.11","3.12","3.13"]
         include:
+          - os: macos-latest
+            python: "3.12"
           - os: windows-latest
             python: "3.12"
     steps:
@@ -49,3 +55,34 @@ jobs:
       - run: pnpm -C web build
       - run: pnpm -C web exec playwright install --with-deps chromium --only-shell
       - run: pnpm -C web e2e
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v5
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+  installed:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v5
+        with:
+          name: distributions
+          path: dist/
+      - name: Test installed wheel without Node on PATH
+        run: |
+          python -m venv "$RUNNER_TEMP/installed"
+          source "$RUNNER_TEMP/installed/bin/activate"
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install dist/*.whl
+          python -m pip check
+          python scripts/smoke_release.py
