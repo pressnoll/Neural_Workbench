@@ -41,4 +41,4 @@ def test_loop():
         subprocess.run(
             [sys.executable, "-c", code], check=False, timeout=10, capture_output=True
         )
-    assert exc.value.stdout == b"ready\n"
+    assert exc.value.stdout in (b"ready\n", b"ready\r\n")
